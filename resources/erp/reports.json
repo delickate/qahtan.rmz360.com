@@ -1,0 +1,1023 @@
+{
+ "soa": {
+  "title": "Statement of Account",
+  "group": "Financial",
+  "perm": "reports.financial",
+  "params": [
+   {
+    "name": "party_id",
+    "label": "Party (customer / supplier)",
+    "type": "select",
+    "options": "ref:parties",
+    "blank": "-"
+   },
+   {
+    "name": "account_id",
+    "label": "or Account",
+    "type": "select",
+    "options": "ref:accounts",
+    "blank": "-"
+   },
+   {
+    "name": "from",
+    "label": "From",
+    "type": "date",
+    "default": "fy_start"
+   },
+   {
+    "name": "to",
+    "label": "To",
+    "type": "date",
+    "default": "today"
+   },
+   {
+    "name": "branch_ids",
+    "label": "Branches",
+    "type": "branches"
+   },
+   {
+    "name": "metal_type_id",
+    "label": "Show metal column",
+    "type": "select",
+    "options": "ref:metal_types",
+    "blank": "None"
+   },
+   {
+    "name": "order_by",
+    "label": "Order By",
+    "type": "select",
+    "options": [
+     {
+      "value": "date",
+      "label": "Trans Date"
+     },
+     {
+      "value": "doc",
+      "label": "Document No"
+     }
+    ]
+   },
+   {
+    "name": "exclude_opening",
+    "label": "Exclude opening",
+    "type": "check"
+   },
+   {
+    "name": "show_supplier_inv",
+    "label": "Show supplier invoice no",
+    "type": "check"
+   }
+  ]
+ },
+ "general_ledger": {
+  "title": "General Ledger / Cash & Bank Book",
+  "group": "Financial",
+  "perm": "reports.financial",
+  "params": [
+   {
+    "name": "account_id",
+    "label": "Account (cash, bank, any)",
+    "type": "select",
+    "options": "ref:accounts",
+    "required": true
+   },
+   {
+    "name": "from",
+    "label": "From",
+    "type": "date",
+    "default": "fy_start"
+   },
+   {
+    "name": "to",
+    "label": "To",
+    "type": "date",
+    "default": "today"
+   },
+   {
+    "name": "branch_ids",
+    "label": "Branches",
+    "type": "branches"
+   }
+  ]
+ },
+ "trial_balance": {
+  "title": "Trial Balance",
+  "group": "Financial",
+  "perm": "reports.financial",
+  "params": [
+   {
+    "name": "from",
+    "label": "From",
+    "type": "date",
+    "default": "fy_start"
+   },
+   {
+    "name": "to",
+    "label": "To",
+    "type": "date",
+    "default": "today"
+   },
+   {
+    "name": "branch_ids",
+    "label": "Branches",
+    "type": "branches"
+   },
+   {
+    "name": "include_closing",
+    "label": "Include year-end closing entries",
+    "type": "check"
+   }
+  ]
+ },
+ "profit_loss": {
+  "title": "Profit & Loss Account",
+  "group": "Financial",
+  "perm": "reports.financial",
+  "params": [
+   {
+    "name": "from",
+    "label": "From",
+    "type": "date",
+    "default": "fy_start"
+   },
+   {
+    "name": "to",
+    "label": "To",
+    "type": "date",
+    "default": "today"
+   },
+   {
+    "name": "branch_ids",
+    "label": "Branches",
+    "type": "branches"
+   }
+  ]
+ },
+ "balance_sheet": {
+  "title": "Balance Sheet",
+  "group": "Financial",
+  "perm": "reports.financial",
+  "params": [
+   {
+    "name": "to",
+    "label": "As of",
+    "type": "date",
+    "default": "today"
+   },
+   {
+    "name": "branch_ids",
+    "label": "Branches",
+    "type": "branches"
+   }
+  ]
+ },
+ "receivables": {
+  "title": "Receivables & Ageing",
+  "group": "Financial",
+  "perm": "reports.financial",
+  "params": [
+   {
+    "name": "to",
+    "label": "As of",
+    "type": "date",
+    "default": "today"
+   },
+   {
+    "name": "branch_ids",
+    "label": "Branches",
+    "type": "branches"
+   }
+  ]
+ },
+ "payables": {
+  "title": "Payables & Ageing",
+  "group": "Financial",
+  "perm": "reports.financial",
+  "params": [
+   {
+    "name": "to",
+    "label": "As of",
+    "type": "date",
+    "default": "today"
+   },
+   {
+    "name": "branch_ids",
+    "label": "Branches",
+    "type": "branches"
+   }
+  ]
+ },
+ "pdc_register": {
+  "title": "PDC Register / Outstanding Cheques",
+  "group": "Financial",
+  "perm": "reports.financial",
+  "params": [
+   {
+    "name": "from",
+    "label": "From",
+    "type": "date",
+    "default": "fy_start"
+   },
+   {
+    "name": "to",
+    "label": "To",
+    "type": "date",
+    "default": "year_end"
+   },
+   {
+    "name": "status",
+    "label": "Status",
+    "type": "select",
+    "options": [
+     "",
+     "pending",
+     "deposited",
+     "cleared",
+     "bounced",
+     "returned"
+    ]
+   }
+  ]
+ },
+ "document_register": {
+  "title": "Document / Journal Register",
+  "group": "Financial",
+  "perm": "reports.financial",
+  "params": [
+   {
+    "name": "from",
+    "label": "From",
+    "type": "date",
+    "default": "fy_start"
+   },
+   {
+    "name": "to",
+    "label": "To",
+    "type": "date",
+    "default": "today"
+   },
+   {
+    "name": "branch_ids",
+    "label": "Branches",
+    "type": "branches"
+   },
+   {
+    "name": "voucher_type",
+    "label": "Type",
+    "type": "select",
+    "options": "ref:voucher_types",
+    "blank": "All"
+   },
+   {
+    "name": "status",
+    "label": "Status",
+    "type": "select",
+    "options": [
+     "",
+     "posted",
+     "draft",
+     "cancelled"
+    ]
+   }
+  ]
+ },
+ "day_book": {
+  "title": "Day Book (all GL entries)",
+  "group": "Financial",
+  "perm": "reports.financial",
+  "params": [
+   {
+    "name": "from",
+    "label": "From",
+    "type": "date",
+    "default": "today"
+   },
+   {
+    "name": "to",
+    "label": "To",
+    "type": "date",
+    "default": "today"
+   },
+   {
+    "name": "branch_ids",
+    "label": "Branches",
+    "type": "branches"
+   }
+  ]
+ },
+ "sales_register": {
+  "title": "Sales Register / Analysis (incl. Gross Profit)",
+  "group": "Sales",
+  "perm": "reports.sales",
+  "params": [
+   {
+    "name": "from",
+    "label": "From",
+    "type": "date",
+    "default": "fy_start"
+   },
+   {
+    "name": "to",
+    "label": "To",
+    "type": "date",
+    "default": "today"
+   },
+   {
+    "name": "branch_ids",
+    "label": "Branches",
+    "type": "branches"
+   },
+   {
+    "name": "voucher_type",
+    "label": "Document Type",
+    "type": "select",
+    "options": "ref:voucher_types",
+    "blank": "All"
+   },
+   {
+    "name": "party_id",
+    "label": "Party",
+    "type": "select",
+    "options": "ref:parties",
+    "blank": "All"
+   },
+   {
+    "name": "division",
+    "label": "Division",
+    "type": "select",
+    "options": "ref:divisions",
+    "blank": "All"
+   },
+   {
+    "name": "salesperson_id",
+    "label": "Salesperson",
+    "type": "select",
+    "options": "ref:employees",
+    "blank": "All"
+   },
+   {
+    "name": "tax_code",
+    "label": "VAT Code",
+    "type": "select",
+    "options": "ref:tax_categories",
+    "blank": "All"
+   },
+   {
+    "name": "group_by",
+    "label": "Group By",
+    "type": "select",
+    "options": [
+     "none",
+     "day",
+     "month",
+     "year",
+     "branch",
+     "division",
+     "party",
+     "salesperson",
+     "product",
+     "type",
+     "tax"
+    ]
+   }
+  ]
+ },
+ "purchase_register": {
+  "title": "Purchase Register / Analysis",
+  "group": "Purchases",
+  "perm": "reports.purchase",
+  "params": [
+   {
+    "name": "from",
+    "label": "From",
+    "type": "date",
+    "default": "fy_start"
+   },
+   {
+    "name": "to",
+    "label": "To",
+    "type": "date",
+    "default": "today"
+   },
+   {
+    "name": "branch_ids",
+    "label": "Branches",
+    "type": "branches"
+   },
+   {
+    "name": "voucher_type",
+    "label": "Document Type",
+    "type": "select",
+    "options": "ref:voucher_types",
+    "blank": "All"
+   },
+   {
+    "name": "party_id",
+    "label": "Party",
+    "type": "select",
+    "options": "ref:parties",
+    "blank": "All"
+   },
+   {
+    "name": "division",
+    "label": "Division",
+    "type": "select",
+    "options": "ref:divisions",
+    "blank": "All"
+   },
+   {
+    "name": "tax_code",
+    "label": "VAT Code",
+    "type": "select",
+    "options": "ref:tax_categories",
+    "blank": "All"
+   },
+   {
+    "name": "group_by",
+    "label": "Group By",
+    "type": "select",
+    "options": [
+     "none",
+     "day",
+     "month",
+     "year",
+     "branch",
+     "division",
+     "party",
+     "product",
+     "type",
+     "tax"
+    ]
+   }
+  ]
+ },
+ "vat_return": {
+  "title": "VAT Return Summary (VAT201)",
+  "group": "VAT",
+  "perm": "reports.vat",
+  "params": [
+   {
+    "name": "from",
+    "label": "From",
+    "type": "date",
+    "default": "fy_start"
+   },
+   {
+    "name": "to",
+    "label": "To",
+    "type": "date",
+    "default": "today"
+   },
+   {
+    "name": "branch_ids",
+    "label": "Branches",
+    "type": "branches"
+   }
+  ]
+ },
+ "vat_sales": {
+  "title": "VAT Sales Register (Output VAT)",
+  "group": "VAT",
+  "perm": "reports.vat",
+  "params": [
+   {
+    "name": "from",
+    "label": "From",
+    "type": "date",
+    "default": "fy_start"
+   },
+   {
+    "name": "to",
+    "label": "To",
+    "type": "date",
+    "default": "today"
+   },
+   {
+    "name": "branch_ids",
+    "label": "Branches",
+    "type": "branches"
+   },
+   {
+    "name": "voucher_type",
+    "label": "Type",
+    "type": "select",
+    "options": "ref:voucher_types",
+    "blank": "All"
+   }
+  ]
+ },
+ "vat_purchases": {
+  "title": "VAT Purchase Register (Input VAT)",
+  "group": "VAT",
+  "perm": "reports.vat",
+  "params": [
+   {
+    "name": "from",
+    "label": "From",
+    "type": "date",
+    "default": "fy_start"
+   },
+   {
+    "name": "to",
+    "label": "To",
+    "type": "date",
+    "default": "today"
+   },
+   {
+    "name": "branch_ids",
+    "label": "Branches",
+    "type": "branches"
+   }
+  ]
+ },
+ "rcm_register": {
+  "title": "RCM Register (sales & purchases)",
+  "group": "VAT",
+  "perm": "reports.vat",
+  "params": [
+   {
+    "name": "from",
+    "label": "From",
+    "type": "date",
+    "default": "fy_start"
+   },
+   {
+    "name": "to",
+    "label": "To",
+    "type": "date",
+    "default": "today"
+   },
+   {
+    "name": "branch_ids",
+    "label": "Branches",
+    "type": "branches"
+   }
+  ]
+ },
+ "exempt_zero": {
+  "title": "Exempt, Zero-rated & Export Supplies",
+  "group": "VAT",
+  "perm": "reports.vat",
+  "params": [
+   {
+    "name": "from",
+    "label": "From",
+    "type": "date",
+    "default": "fy_start"
+   },
+   {
+    "name": "to",
+    "label": "To",
+    "type": "date",
+    "default": "today"
+   },
+   {
+    "name": "branch_ids",
+    "label": "Branches",
+    "type": "branches"
+   }
+  ]
+ },
+ "vat_notes": {
+  "title": "VAT Credit / Debit Notes",
+  "group": "VAT",
+  "perm": "reports.vat",
+  "params": [
+   {
+    "name": "from",
+    "label": "From",
+    "type": "date",
+    "default": "fy_start"
+   },
+   {
+    "name": "to",
+    "label": "To",
+    "type": "date",
+    "default": "today"
+   }
+  ]
+ },
+ "tax_overrides": {
+  "title": "VAT Override Audit Trail",
+  "group": "VAT",
+  "perm": "reports.vat",
+  "params": [
+   {
+    "name": "from",
+    "label": "From",
+    "type": "date",
+    "default": "fy_start"
+   },
+   {
+    "name": "to",
+    "label": "To",
+    "type": "date",
+    "default": "today"
+   }
+  ]
+ },
+ "current_stock": {
+  "title": "Current Stock (codes)",
+  "group": "Inventory",
+  "perm": "reports.inventory",
+  "params": [
+   {
+    "name": "branch_ids",
+    "label": "Branches",
+    "type": "branches"
+   },
+   {
+    "name": "division",
+    "label": "Division",
+    "type": "select",
+    "options": "ref:divisions",
+    "blank": "All"
+   },
+   {
+    "name": "status",
+    "label": "Status",
+    "type": "select",
+    "options": [
+     "",
+     "available",
+     "reserved",
+     "consignment",
+     "in_transit",
+     "in_manufacturing",
+     "damaged",
+     "sold",
+     "dismantled",
+     "returned"
+    ]
+   },
+   {
+    "name": "search",
+    "label": "Search",
+    "type": "text"
+   },
+   {
+    "name": "pictures",
+    "label": "Show pictures",
+    "type": "check"
+   }
+  ]
+ },
+ "inventory_ledger": {
+  "title": "Periodical Inventory Ledger",
+  "group": "Inventory",
+  "perm": "reports.inventory",
+  "params": [
+   {
+    "name": "from",
+    "label": "From",
+    "type": "date",
+    "default": "fy_start"
+   },
+   {
+    "name": "to",
+    "label": "To",
+    "type": "date",
+    "default": "today"
+   },
+   {
+    "name": "branch_ids",
+    "label": "Branches",
+    "type": "branches"
+   },
+   {
+    "name": "division",
+    "label": "Division",
+    "type": "select",
+    "options": "ref:divisions",
+    "blank": "All"
+   },
+   {
+    "name": "pictures",
+    "label": "Show pictures",
+    "type": "check"
+   }
+  ]
+ },
+ "stock_movement": {
+  "title": "Stock Movement",
+  "group": "Inventory",
+  "perm": "reports.inventory",
+  "params": [
+   {
+    "name": "from",
+    "label": "From",
+    "type": "date",
+    "default": "fy_start"
+   },
+   {
+    "name": "to",
+    "label": "To",
+    "type": "date",
+    "default": "today"
+   },
+   {
+    "name": "branch_ids",
+    "label": "Branches",
+    "type": "branches"
+   },
+   {
+    "name": "division",
+    "label": "Division",
+    "type": "select",
+    "options": "ref:divisions",
+    "blank": "All"
+   },
+   {
+    "name": "search",
+    "label": "Code contains",
+    "type": "text"
+   }
+  ]
+ },
+ "stock_ageing": {
+  "title": "Stock Ageing",
+  "group": "Inventory",
+  "perm": "reports.inventory",
+  "params": [
+   {
+    "name": "branch_ids",
+    "label": "Branches",
+    "type": "branches"
+   },
+   {
+    "name": "division",
+    "label": "Division",
+    "type": "select",
+    "options": "ref:divisions",
+    "blank": "All"
+   }
+  ]
+ },
+ "stock_valuation": {
+  "title": "Stock Valuation",
+  "group": "Inventory",
+  "perm": "reports.inventory",
+  "params": [
+   {
+    "name": "to",
+    "label": "As of",
+    "type": "date",
+    "default": "today"
+   },
+   {
+    "name": "branch_ids",
+    "label": "Branches",
+    "type": "branches"
+   }
+  ]
+ },
+ "consignment_stock": {
+  "title": "Consignment Stock (with customers)",
+  "group": "Inventory",
+  "perm": "reports.inventory",
+  "params": [
+   {
+    "name": "party_id",
+    "label": "Party",
+    "type": "select",
+    "options": "ref:parties",
+    "blank": "All"
+   }
+  ]
+ },
+ "metal_stock": {
+  "title": "Metal Stock (by purity & form)",
+  "group": "Metal",
+  "perm": "reports.inventory",
+  "params": [
+   {
+    "name": "to",
+    "label": "As of",
+    "type": "date",
+    "default": "today"
+   },
+   {
+    "name": "branch_ids",
+    "label": "Branches",
+    "type": "branches"
+   },
+   {
+    "name": "metal_type_id",
+    "label": "Metal",
+    "type": "select",
+    "options": "ref:metal_types",
+    "blank": "All"
+   }
+  ]
+ },
+ "metal_ledger": {
+  "title": "Metal Ledger",
+  "group": "Metal",
+  "perm": "reports.inventory",
+  "params": [
+   {
+    "name": "metal_type_id",
+    "label": "Metal",
+    "type": "select",
+    "options": "ref:metal_types",
+    "blank": null,
+    "required": true
+   },
+   {
+    "name": "from",
+    "label": "From",
+    "type": "date",
+    "default": "fy_start"
+   },
+   {
+    "name": "to",
+    "label": "To",
+    "type": "date",
+    "default": "today"
+   },
+   {
+    "name": "branch_ids",
+    "label": "Branches",
+    "type": "branches"
+   }
+  ]
+ },
+ "fixing_register": {
+  "title": "Fixing Register (fixed / unfixed position)",
+  "group": "Metal",
+  "perm": "reports.financial",
+  "params": [
+   {
+    "name": "party_id",
+    "label": "Party",
+    "type": "select",
+    "options": "ref:parties",
+    "blank": "All"
+   },
+   {
+    "name": "metal_type_id",
+    "label": "Metal",
+    "type": "select",
+    "options": "ref:metal_types",
+    "blank": "All"
+   }
+  ]
+ },
+ "fixing_list": {
+  "title": "Fixing Transactions",
+  "group": "Metal",
+  "perm": "reports.financial",
+  "params": [
+   {
+    "name": "from",
+    "label": "From",
+    "type": "date",
+    "default": "fy_start"
+   },
+   {
+    "name": "to",
+    "label": "To",
+    "type": "date",
+    "default": "today"
+   }
+  ]
+ },
+ "job_register": {
+  "title": "Manufacturing Job Register / Cost & Profitability",
+  "group": "Manufacturing",
+  "perm": "reports.manufacturing",
+  "params": [
+   {
+    "name": "from",
+    "label": "From",
+    "type": "date",
+    "default": "fy_start"
+   },
+   {
+    "name": "to",
+    "label": "To",
+    "type": "date",
+    "default": "today"
+   },
+   {
+    "name": "branch_ids",
+    "label": "Branches",
+    "type": "branches"
+   },
+   {
+    "name": "status",
+    "label": "Status",
+    "type": "select",
+    "options": [
+     "",
+     "draft",
+     "in_progress",
+     "completed",
+     "cancelled"
+    ]
+   },
+   {
+    "name": "worker_id",
+    "label": "Goldsmith / Setter",
+    "type": "select",
+    "options": "ref:workers",
+    "blank": "All"
+   }
+  ]
+ },
+ "metal_consumption": {
+  "title": "Metal Consumption",
+  "group": "Manufacturing",
+  "perm": "reports.manufacturing",
+  "params": [
+   {
+    "name": "from",
+    "label": "From",
+    "type": "date",
+    "default": "fy_start"
+   },
+   {
+    "name": "to",
+    "label": "To",
+    "type": "date",
+    "default": "today"
+   }
+  ]
+ },
+ "diamond_consumption": {
+  "title": "Diamond Consumption",
+  "group": "Manufacturing",
+  "perm": "reports.manufacturing",
+  "params": [
+   {
+    "name": "from",
+    "label": "From",
+    "type": "date",
+    "default": "fy_start"
+   },
+   {
+    "name": "to",
+    "label": "To",
+    "type": "date",
+    "default": "today"
+   }
+  ]
+ },
+ "stone_consumption": {
+  "title": "Color Stone Consumption",
+  "group": "Manufacturing",
+  "perm": "reports.manufacturing",
+  "params": [
+   {
+    "name": "from",
+    "label": "From",
+    "type": "date",
+    "default": "fy_start"
+   },
+   {
+    "name": "to",
+    "label": "To",
+    "type": "date",
+    "default": "today"
+   }
+  ]
+ },
+ "worker_summary": {
+  "title": "Goldsmith / Setter-wise Manufacturing",
+  "group": "Manufacturing",
+  "perm": "reports.manufacturing",
+  "params": [
+   {
+    "name": "from",
+    "label": "From",
+    "type": "date",
+    "default": "fy_start"
+   },
+   {
+    "name": "to",
+    "label": "To",
+    "type": "date",
+    "default": "today"
+   }
+  ]
+ },
+ "dismantle_register": {
+  "title": "Dismantling Register",
+  "group": "Manufacturing",
+  "perm": "reports.manufacturing",
+  "params": [
+   {
+    "name": "from",
+    "label": "From",
+    "type": "date",
+    "default": "fy_start"
+   },
+   {
+    "name": "to",
+    "label": "To",
+    "type": "date",
+    "default": "today"
+   }
+  ]
+ }
+}

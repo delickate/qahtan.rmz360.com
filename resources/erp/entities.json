@@ -1,0 +1,1770 @@
+{
+ "branches": {
+  "table": "branches",
+  "title": "Branches",
+  "view": "master.view",
+  "edit": "settings.manage",
+  "search": [
+   "code",
+   "name"
+  ],
+  "defaults": {
+   "company_id": 1
+  },
+  "fields": [
+   {
+    "name": "code",
+    "label": "Branch Code",
+    "required": true,
+    "list": true
+   },
+   {
+    "name": "name",
+    "label": "Branch Name",
+    "required": true,
+    "list": true,
+    "width": 250
+   },
+   {
+    "name": "address",
+    "label": "Address",
+    "type": "textarea",
+    "list": true
+   },
+   {
+    "name": "phone",
+    "label": "Phone",
+    "list": true
+   },
+   {
+    "name": "email",
+    "label": "Email"
+   },
+   {
+    "name": "trn",
+    "label": "TRN"
+   },
+   {
+    "name": "country",
+    "label": "Country"
+   },
+   {
+    "name": "cash_account_id",
+    "label": "Cash Account",
+    "type": "select",
+    "options": "ref:cash_accounts"
+   },
+   {
+    "name": "is_active",
+    "label": "Active",
+    "type": "checkbox",
+    "default": 1,
+    "list": true
+   }
+  ]
+ },
+ "companies": {
+  "table": "companies",
+  "title": "Company",
+  "view": "master.view",
+  "edit": "settings.manage",
+  "search": [
+   "name"
+  ],
+  "fields": [
+   {
+    "name": "code",
+    "label": "Code",
+    "required": true,
+    "list": true
+   },
+   {
+    "name": "name",
+    "label": "Company Name",
+    "required": true,
+    "list": true,
+    "width": 300
+   },
+   {
+    "name": "address",
+    "label": "Address",
+    "type": "textarea"
+   },
+   {
+    "name": "phone",
+    "label": "Phone",
+    "list": true
+   },
+   {
+    "name": "fax",
+    "label": "Fax"
+   },
+   {
+    "name": "email",
+    "label": "Email",
+    "list": true
+   },
+   {
+    "name": "trn",
+    "label": "TRN",
+    "list": true
+   },
+   {
+    "name": "logo_path",
+    "label": "Logo file path"
+   }
+  ]
+ },
+ "currencies": {
+  "table": "currencies",
+  "pk": "code",
+  "title": "Currencies & Exchange Rates",
+  "view": "master.view",
+  "edit": "master.edit",
+  "search": [
+   "code",
+   "name"
+  ],
+  "fields": [
+   {
+    "name": "code",
+    "label": "Code",
+    "required": true,
+    "list": true
+   },
+   {
+    "name": "name",
+    "label": "Name",
+    "required": true,
+    "list": true
+   },
+   {
+    "name": "symbol",
+    "label": "Symbol",
+    "list": true
+   },
+   {
+    "name": "rate",
+    "label": "Rate to AED",
+    "type": "number",
+    "list": true,
+    "required": true
+   },
+   {
+    "name": "is_base",
+    "label": "Base",
+    "type": "checkbox",
+    "list": true
+   },
+   {
+    "name": "is_active",
+    "label": "Active",
+    "type": "checkbox",
+    "default": 1
+   }
+  ]
+ },
+ "cost_centres": {
+  "table": "cost_centres",
+  "title": "Cost Centres",
+  "view": "master.view",
+  "edit": "master.edit",
+  "search": [
+   "code",
+   "name"
+  ],
+  "fields": [
+   {
+    "name": "code",
+    "label": "Code",
+    "required": true,
+    "list": true
+   },
+   {
+    "name": "name",
+    "label": "Name",
+    "required": true,
+    "list": true,
+    "width": 280
+   },
+   {
+    "name": "is_active",
+    "label": "Active",
+    "type": "checkbox",
+    "default": 1,
+    "list": true
+   }
+  ]
+ },
+ "accounts": {
+  "table": "accounts",
+  "title": "Chart of Accounts",
+  "view": "master.view",
+  "edit": "accounts.edit",
+  "search": [
+   "code",
+   "name"
+  ],
+  "order": "code",
+  "listSql": "SELECT a.*, p.name parent_name FROM accounts a LEFT JOIN accounts p ON p.id=a.parent_id",
+  "fields": [
+   {
+    "name": "code",
+    "label": "Account Code",
+    "required": true,
+    "list": true
+   },
+   {
+    "name": "name",
+    "label": "Account Name",
+    "required": true,
+    "list": true,
+    "width": 300
+   },
+   {
+    "name": "type",
+    "label": "Type",
+    "type": "select",
+    "required": true,
+    "options": [
+     "asset",
+     "liability",
+     "equity",
+     "income",
+     "expense"
+    ],
+    "list": true
+   },
+   {
+    "name": "parent_id",
+    "label": "Parent Group",
+    "type": "select",
+    "options": "ref:account_groups"
+   },
+   {
+    "name": "parent_name",
+    "label": "Parent",
+    "list": true,
+    "virtual": true
+   },
+   {
+    "name": "is_group",
+    "label": "Group (no posting)",
+    "type": "checkbox",
+    "list": true
+   },
+   {
+    "name": "sub_type",
+    "label": "Sub Type",
+    "type": "select",
+    "options": [
+     "",
+     "cash",
+     "bank",
+     "card",
+     "pdc",
+     "receivable",
+     "payable",
+     "inventory",
+     "vat",
+     "party"
+    ],
+    "list": true
+   },
+   {
+    "name": "system_key",
+    "label": "System Key",
+    "readonly": true,
+    "list": true
+   },
+   {
+    "name": "currency",
+    "label": "Currency",
+    "type": "select",
+    "options": "ref:currencies"
+   },
+   {
+    "name": "cost_centre_id",
+    "label": "Default Cost Centre",
+    "type": "select",
+    "options": "ref:cost_centres"
+   },
+   {
+    "name": "remarks",
+    "label": "Remarks"
+   },
+   {
+    "name": "is_active",
+    "label": "Active",
+    "type": "checkbox",
+    "default": 1
+   }
+  ]
+ },
+ "customers": {
+  "table": "parties",
+  "title": "Customers",
+  "view": "master.view",
+  "edit": "parties.edit",
+  "search": [
+   "code",
+   "name",
+   "phone",
+   "mobile",
+   "trn"
+  ],
+  "where": "party_type IN ('customer','both')",
+  "party": "customer",
+  "fields": [
+   {
+    "name": "code",
+    "label": "Code",
+    "required": true,
+    "list": true,
+    "width": 90
+   },
+   {
+    "name": "name",
+    "label": "Name",
+    "required": true,
+    "list": true,
+    "width": 260
+   },
+   {
+    "name": "party_type",
+    "label": "Type",
+    "type": "select",
+    "options": [
+     {
+      "value": "customer",
+      "label": "Customer"
+     },
+     {
+      "value": "both",
+      "label": "Customer & Supplier"
+     }
+    ],
+    "list": true
+   },
+   {
+    "name": "address",
+    "label": "Address",
+    "type": "textarea"
+   },
+   {
+    "name": "country",
+    "label": "Country",
+    "list": true
+   },
+   {
+    "name": "emirate",
+    "label": "Emirate / City"
+   },
+   {
+    "name": "phone",
+    "label": "Phone",
+    "list": true
+   },
+   {
+    "name": "mobile",
+    "label": "Mobile"
+   },
+   {
+    "name": "email",
+    "label": "Email"
+   },
+   {
+    "name": "contact_person",
+    "label": "Contact Person"
+   },
+   {
+    "name": "trn",
+    "label": "TRN",
+    "list": true
+   },
+   {
+    "name": "vat_registered",
+    "label": "VAT Registered",
+    "type": "checkbox",
+    "list": true
+   },
+   {
+    "name": "trn_verified",
+    "label": "TRN Verified (FTA)",
+    "type": "checkbox"
+   },
+   {
+    "name": "is_foreign",
+    "label": "Foreign",
+    "type": "checkbox"
+   },
+   {
+    "name": "customer_class",
+    "label": "Class",
+    "type": "select",
+    "options": [
+     "retail",
+     "wholesale",
+     "tourist",
+     "corporate"
+    ]
+   },
+   {
+    "name": "is_walkin",
+    "label": "Walk-in account",
+    "type": "checkbox"
+   },
+   {
+    "name": "credit_limit",
+    "label": "Credit Limit",
+    "type": "number"
+   },
+   {
+    "name": "payment_terms",
+    "label": "Payment Terms (days)",
+    "type": "number"
+   },
+   {
+    "name": "currency",
+    "label": "Currency",
+    "type": "select",
+    "options": "ref:currencies"
+   },
+   {
+    "name": "branch_id",
+    "label": "Branch",
+    "type": "select",
+    "options": "ref:branches"
+   },
+   {
+    "name": "id_type",
+    "label": "ID Type",
+    "type": "select",
+    "options": "lookup:id_type"
+   },
+   {
+    "name": "id_number",
+    "label": "ID Number"
+   },
+   {
+    "name": "nationality",
+    "label": "Nationality"
+   },
+   {
+    "name": "remarks",
+    "label": "Remarks",
+    "type": "textarea"
+   },
+   {
+    "name": "is_active",
+    "label": "Active",
+    "type": "checkbox",
+    "default": 1
+   }
+  ],
+  "defaults": {
+   "party_type": "customer"
+  }
+ },
+ "suppliers": {
+  "table": "parties",
+  "title": "Suppliers",
+  "view": "master.view",
+  "edit": "parties.edit",
+  "search": [
+   "code",
+   "name",
+   "phone",
+   "trn"
+  ],
+  "where": "party_type IN ('supplier','both')",
+  "party": "supplier",
+  "fields": [
+   {
+    "name": "code",
+    "label": "Code",
+    "required": true,
+    "list": true,
+    "width": 90
+   },
+   {
+    "name": "name",
+    "label": "Name",
+    "required": true,
+    "list": true,
+    "width": 260
+   },
+   {
+    "name": "party_type",
+    "label": "Type",
+    "type": "select",
+    "options": [
+     {
+      "value": "supplier",
+      "label": "Supplier"
+     },
+     {
+      "value": "both",
+      "label": "Customer & Supplier"
+     }
+    ],
+    "list": true
+   },
+   {
+    "name": "address",
+    "label": "Address",
+    "type": "textarea"
+   },
+   {
+    "name": "country",
+    "label": "Country",
+    "list": true
+   },
+   {
+    "name": "emirate",
+    "label": "Emirate / City"
+   },
+   {
+    "name": "phone",
+    "label": "Phone",
+    "list": true
+   },
+   {
+    "name": "mobile",
+    "label": "Mobile"
+   },
+   {
+    "name": "email",
+    "label": "Email"
+   },
+   {
+    "name": "contact_person",
+    "label": "Contact Person"
+   },
+   {
+    "name": "trn",
+    "label": "TRN",
+    "list": true
+   },
+   {
+    "name": "vat_registered",
+    "label": "VAT Registered",
+    "type": "checkbox",
+    "list": true
+   },
+   {
+    "name": "trn_verified",
+    "label": "TRN Verified (FTA)",
+    "type": "checkbox"
+   },
+   {
+    "name": "is_foreign",
+    "label": "Foreign",
+    "type": "checkbox"
+   },
+   {
+    "name": "credit_limit",
+    "label": "Credit Limit",
+    "type": "number"
+   },
+   {
+    "name": "payment_terms",
+    "label": "Payment Terms (days)",
+    "type": "number"
+   },
+   {
+    "name": "currency",
+    "label": "Currency",
+    "type": "select",
+    "options": "ref:currencies"
+   },
+   {
+    "name": "branch_id",
+    "label": "Branch",
+    "type": "select",
+    "options": "ref:branches"
+   },
+   {
+    "name": "id_type",
+    "label": "ID Type",
+    "type": "select",
+    "options": "lookup:id_type"
+   },
+   {
+    "name": "id_number",
+    "label": "ID Number"
+   },
+   {
+    "name": "nationality",
+    "label": "Nationality"
+   },
+   {
+    "name": "remarks",
+    "label": "Remarks",
+    "type": "textarea"
+   },
+   {
+    "name": "is_active",
+    "label": "Active",
+    "type": "checkbox",
+    "default": 1
+   }
+  ],
+  "defaults": {
+   "party_type": "supplier"
+  }
+ },
+ "workers": {
+  "table": "parties",
+  "title": "Goldsmiths & Setters",
+  "view": "master.view",
+  "edit": "master.edit",
+  "search": [
+   "code",
+   "name"
+  ],
+  "where": "party_type='worker'",
+  "party": "worker",
+  "fields": [
+   {
+    "name": "code",
+    "label": "Code",
+    "required": true,
+    "list": true,
+    "width": 90
+   },
+   {
+    "name": "name",
+    "label": "Name",
+    "required": true,
+    "list": true,
+    "width": 260
+   },
+   {
+    "name": "worker_role",
+    "label": "Role",
+    "type": "select",
+    "options": [
+     {
+      "value": "goldsmith",
+      "label": "Goldsmith"
+     },
+     {
+      "value": "setter",
+      "label": "Setter"
+     },
+     {
+      "value": "polisher",
+      "label": "Polisher"
+     },
+     {
+      "value": "other",
+      "label": "Other"
+     }
+    ],
+    "list": true
+   },
+   {
+    "name": "address",
+    "label": "Address",
+    "type": "textarea"
+   },
+   {
+    "name": "country",
+    "label": "Country",
+    "list": true
+   },
+   {
+    "name": "emirate",
+    "label": "Emirate / City"
+   },
+   {
+    "name": "phone",
+    "label": "Phone",
+    "list": true
+   },
+   {
+    "name": "mobile",
+    "label": "Mobile"
+   },
+   {
+    "name": "email",
+    "label": "Email"
+   },
+   {
+    "name": "contact_person",
+    "label": "Contact Person"
+   },
+   {
+    "name": "trn",
+    "label": "TRN",
+    "list": true
+   },
+   {
+    "name": "vat_registered",
+    "label": "VAT Registered",
+    "type": "checkbox",
+    "list": true
+   },
+   {
+    "name": "trn_verified",
+    "label": "TRN Verified (FTA)",
+    "type": "checkbox"
+   },
+   {
+    "name": "is_foreign",
+    "label": "Foreign",
+    "type": "checkbox"
+   },
+   {
+    "name": "credit_limit",
+    "label": "Credit Limit",
+    "type": "number"
+   },
+   {
+    "name": "payment_terms",
+    "label": "Payment Terms (days)",
+    "type": "number"
+   },
+   {
+    "name": "currency",
+    "label": "Currency",
+    "type": "select",
+    "options": "ref:currencies"
+   },
+   {
+    "name": "branch_id",
+    "label": "Branch",
+    "type": "select",
+    "options": "ref:branches"
+   },
+   {
+    "name": "id_type",
+    "label": "ID Type",
+    "type": "select",
+    "options": "lookup:id_type"
+   },
+   {
+    "name": "id_number",
+    "label": "ID Number"
+   },
+   {
+    "name": "nationality",
+    "label": "Nationality"
+   },
+   {
+    "name": "remarks",
+    "label": "Remarks",
+    "type": "textarea"
+   },
+   {
+    "name": "is_active",
+    "label": "Active",
+    "type": "checkbox",
+    "default": 1
+   }
+  ],
+  "defaults": {
+   "party_type": "worker"
+  }
+ },
+ "employees": {
+  "table": "employees",
+  "title": "Employees",
+  "view": "hr.view",
+  "edit": "hr.edit",
+  "search": [
+   "emp_code",
+   "full_name",
+   "passport_no",
+   "emirates_id"
+  ],
+  "fields": [
+   {
+    "name": "emp_code",
+    "label": "Emp Code",
+    "required": true,
+    "list": true
+   },
+   {
+    "name": "full_name",
+    "label": "Full Name",
+    "required": true,
+    "list": true,
+    "width": 200
+   },
+   {
+    "name": "branch_id",
+    "label": "Branch",
+    "type": "select",
+    "options": "ref:branches"
+   },
+   {
+    "name": "department",
+    "label": "Department",
+    "type": "select",
+    "options": "lookup:department",
+    "list": true
+   },
+   {
+    "name": "designation",
+    "label": "Designation",
+    "list": true
+   },
+   {
+    "name": "nationality",
+    "label": "Nationality"
+   },
+   {
+    "name": "dob",
+    "label": "Date of Birth",
+    "type": "date"
+   },
+   {
+    "name": "joining_date",
+    "label": "Joining Date",
+    "type": "date",
+    "list": true
+   },
+   {
+    "name": "phone",
+    "label": "Phone",
+    "list": true
+   },
+   {
+    "name": "email",
+    "label": "Email"
+   },
+   {
+    "name": "passport_no",
+    "label": "Passport No"
+   },
+   {
+    "name": "passport_expiry",
+    "label": "Passport Expiry",
+    "type": "date",
+    "list": true
+   },
+   {
+    "name": "emirates_id",
+    "label": "Emirates ID"
+   },
+   {
+    "name": "emirates_id_expiry",
+    "label": "Emirates ID Expiry",
+    "type": "date",
+    "list": true
+   },
+   {
+    "name": "visa_no",
+    "label": "Visa No"
+   },
+   {
+    "name": "visa_expiry",
+    "label": "Visa Expiry",
+    "type": "date",
+    "list": true
+   },
+   {
+    "name": "labour_card_no",
+    "label": "Labour Card No"
+   },
+   {
+    "name": "labour_card_expiry",
+    "label": "Labour Card Expiry",
+    "type": "date"
+   },
+   {
+    "name": "basic_salary",
+    "label": "Basic Salary",
+    "type": "number"
+   },
+   {
+    "name": "allowances",
+    "label": "Allowances",
+    "type": "number"
+   },
+   {
+    "name": "bank_name",
+    "label": "Bank"
+   },
+   {
+    "name": "iban",
+    "label": "IBAN (WPS)"
+   },
+   {
+    "name": "status",
+    "label": "Status",
+    "type": "select",
+    "options": [
+     "active",
+     "on_leave",
+     "resigned",
+     "terminated"
+    ],
+    "list": true
+   },
+   {
+    "name": "remarks",
+    "label": "Remarks",
+    "type": "textarea"
+   }
+  ]
+ },
+ "lookups": {
+  "table": "lookups",
+  "title": "Lists (Categories, Brands, Grading ...)",
+  "view": "master.view",
+  "edit": "master.edit",
+  "search": [
+   "type",
+   "value"
+  ],
+  "order": "type, sort_order, value",
+  "fields": [
+   {
+    "name": "type",
+    "label": "List",
+    "type": "select",
+    "options": [
+     "category",
+     "brand",
+     "product_type",
+     "stone_type",
+     "diamond_type",
+     "shape",
+     "color",
+     "clarity",
+     "cut",
+     "polish",
+     "symmetry",
+     "laboratory",
+     "girdle",
+     "culet",
+     "strap_type",
+     "dial_shape",
+     "dial_color",
+     "movement",
+     "watch_material",
+     "job_type",
+     "id_type",
+     "department",
+     "expense_purpose"
+    ],
+    "required": true,
+    "list": true
+   },
+   {
+    "name": "value",
+    "label": "Value",
+    "required": true,
+    "list": true,
+    "width": 250
+   },
+   {
+    "name": "division_code",
+    "label": "Division (optional)",
+    "type": "select",
+    "options": "ref:divisions"
+   },
+   {
+    "name": "sort_order",
+    "label": "Sort",
+    "type": "number",
+    "list": true
+   },
+   {
+    "name": "is_active",
+    "label": "Active",
+    "type": "checkbox",
+    "default": 1,
+    "list": true
+   }
+  ]
+ },
+ "locations": {
+  "table": "locations",
+  "title": "Stock Locations",
+  "view": "master.view",
+  "edit": "master.edit",
+  "search": [
+   "code",
+   "name"
+  ],
+  "listSql": "SELECT l.*, b.code branch_code FROM locations l JOIN branches b ON b.id=l.branch_id",
+  "fields": [
+   {
+    "name": "branch_id",
+    "label": "Branch",
+    "type": "select",
+    "options": "ref:branches",
+    "required": true
+   },
+   {
+    "name": "branch_code",
+    "label": "Branch",
+    "list": true,
+    "virtual": true
+   },
+   {
+    "name": "code",
+    "label": "Code",
+    "required": true,
+    "list": true
+   },
+   {
+    "name": "name",
+    "label": "Name",
+    "required": true,
+    "list": true
+   },
+   {
+    "name": "is_active",
+    "label": "Active",
+    "type": "checkbox",
+    "default": 1,
+    "list": true
+   }
+  ]
+ },
+ "metal_types": {
+  "table": "metal_types",
+  "title": "Metal Types",
+  "view": "master.view",
+  "edit": "master.edit",
+  "search": [
+   "code",
+   "name"
+  ],
+  "order": "sort_order",
+  "fields": [
+   {
+    "name": "code",
+    "label": "Code",
+    "required": true,
+    "list": true
+   },
+   {
+    "name": "name",
+    "label": "Name",
+    "required": true,
+    "list": true
+   },
+   {
+    "name": "unit",
+    "label": "Unit",
+    "list": true
+   },
+   {
+    "name": "current_rate",
+    "label": "Current Rate (AED / pure g)",
+    "type": "number",
+    "list": true
+   },
+   {
+    "name": "inventory_account_id",
+    "label": "Inventory A/C",
+    "type": "select",
+    "options": "ref:accounts"
+   },
+   {
+    "name": "sales_account_id",
+    "label": "Sales A/C",
+    "type": "select",
+    "options": "ref:accounts"
+   },
+   {
+    "name": "cogs_account_id",
+    "label": "Cost of Sales A/C",
+    "type": "select",
+    "options": "ref:accounts"
+   },
+   {
+    "name": "sort_order",
+    "label": "Sort",
+    "type": "number"
+   },
+   {
+    "name": "is_active",
+    "label": "Active",
+    "type": "checkbox",
+    "default": 1,
+    "list": true
+   }
+  ]
+ },
+ "metal_purities": {
+  "table": "metal_purities",
+  "title": "Metal Purities (configurable ranges)",
+  "view": "master.view",
+  "edit": "master.edit",
+  "search": [
+   "code",
+   "name"
+  ],
+  "listSql": "SELECT p.*, m.name metal_name FROM metal_purities p JOIN metal_types m ON m.id=p.metal_type_id",
+  "order": "metal_type_id, sort_order",
+  "fields": [
+   {
+    "name": "metal_type_id",
+    "label": "Metal",
+    "type": "select",
+    "options": "ref:metal_types",
+    "required": true
+   },
+   {
+    "name": "metal_name",
+    "label": "Metal",
+    "list": true,
+    "virtual": true
+   },
+   {
+    "name": "code",
+    "label": "Code",
+    "required": true,
+    "list": true
+   },
+   {
+    "name": "name",
+    "label": "Name",
+    "required": true,
+    "list": true
+   },
+   {
+    "name": "std_purity",
+    "label": "Standard Purity (‰)",
+    "type": "number",
+    "required": true,
+    "list": true
+   },
+   {
+    "name": "min_purity",
+    "label": "Accept From (‰)",
+    "type": "number",
+    "required": true,
+    "list": true
+   },
+   {
+    "name": "max_purity",
+    "label": "Accept To (‰)",
+    "type": "number",
+    "required": true,
+    "list": true
+   },
+   {
+    "name": "is_scrap",
+    "label": "Scrap",
+    "type": "checkbox",
+    "list": true
+   },
+   {
+    "name": "sort_order",
+    "label": "Sort",
+    "type": "number"
+   },
+   {
+    "name": "is_active",
+    "label": "Active",
+    "type": "checkbox",
+    "default": 1
+   }
+  ]
+ },
+ "services": {
+  "table": "services",
+  "title": "Services (Division X)",
+  "view": "master.view",
+  "edit": "master.edit",
+  "search": [
+   "code",
+   "name"
+  ],
+  "fields": [
+   {
+    "name": "code",
+    "label": "Service Code",
+    "required": true,
+    "list": true
+   },
+   {
+    "name": "name",
+    "label": "Description",
+    "required": true,
+    "list": true,
+    "width": 250
+   },
+   {
+    "name": "default_rate",
+    "label": "Default Rate",
+    "type": "number",
+    "list": true
+   },
+   {
+    "name": "income_account_id",
+    "label": "Income A/C",
+    "type": "select",
+    "options": "ref:accounts"
+   },
+   {
+    "name": "expense_account_id",
+    "label": "Expense A/C (purchases)",
+    "type": "select",
+    "options": "ref:accounts"
+   },
+   {
+    "name": "is_active",
+    "label": "Active",
+    "type": "checkbox",
+    "default": 1,
+    "list": true
+   }
+  ]
+ },
+ "payment_methods": {
+  "table": "payment_methods",
+  "title": "Payment Methods",
+  "view": "master.view",
+  "edit": "settings.manage",
+  "search": [
+   "code",
+   "name"
+  ],
+  "order": "sort_order",
+  "fields": [
+   {
+    "name": "code",
+    "label": "Code",
+    "required": true,
+    "list": true
+   },
+   {
+    "name": "name",
+    "label": "Name",
+    "required": true,
+    "list": true
+   },
+   {
+    "name": "kind",
+    "label": "Kind",
+    "type": "select",
+    "options": [
+     "cash",
+     "bank",
+     "card",
+     "cheque",
+     "pdc",
+     "other"
+    ],
+    "required": true,
+    "list": true
+   },
+   {
+    "name": "account_id",
+    "label": "Default Account (blank = branch cash / PDC)",
+    "type": "select",
+    "options": "ref:accounts"
+   },
+   {
+    "name": "sort_order",
+    "label": "Sort",
+    "type": "number"
+   },
+   {
+    "name": "is_active",
+    "label": "Active",
+    "type": "checkbox",
+    "default": 1,
+    "list": true
+   }
+  ]
+ },
+ "tax_categories": {
+  "table": "tax_categories",
+  "title": "VAT Categories",
+  "view": "master.view",
+  "edit": "tax.manage",
+  "search": [
+   "code",
+   "name"
+  ],
+  "fields": [
+   {
+    "name": "code",
+    "label": "Code",
+    "required": true,
+    "list": true
+   },
+   {
+    "name": "name",
+    "label": "Name",
+    "required": true,
+    "list": true,
+    "width": 220
+   },
+   {
+    "name": "kind",
+    "label": "Kind",
+    "type": "select",
+    "options": [
+     "standard",
+     "zero",
+     "exempt",
+     "rcm",
+     "oos",
+     "import_rcm"
+    ],
+    "required": true,
+    "list": true
+   },
+   {
+    "name": "rate",
+    "label": "Rate %",
+    "type": "number",
+    "list": true
+   },
+   {
+    "name": "invoice_wording",
+    "label": "Invoice Wording",
+    "type": "textarea",
+    "list": true
+   },
+   {
+    "name": "vat_return_box",
+    "label": "VAT Return Box",
+    "list": true
+   },
+   {
+    "name": "effective_from",
+    "label": "Effective From",
+    "type": "date",
+    "list": true
+   },
+   {
+    "name": "effective_to",
+    "label": "Effective To",
+    "type": "date",
+    "list": true
+   },
+   {
+    "name": "is_active",
+    "label": "Active",
+    "type": "checkbox",
+    "default": 1
+   }
+  ]
+ },
+ "tax_rules": {
+  "table": "tax_rules",
+  "title": "VAT Rules Engine",
+  "view": "master.view",
+  "edit": "tax.manage",
+  "search": [
+   "name",
+   "tax_code",
+   "txn_scope"
+  ],
+  "order": "priority",
+  "fields": [
+   {
+    "name": "priority",
+    "label": "Priority",
+    "type": "number",
+    "required": true,
+    "list": true,
+    "width": 60
+   },
+   {
+    "name": "name",
+    "label": "Rule Name",
+    "required": true,
+    "list": true,
+    "width": 330
+   },
+   {
+    "name": "txn_scope",
+    "label": "Transaction Scope (comma list)",
+    "list": true,
+    "hint": "pos, sale_vat, sale_b2b, export, oos, purchase, import or any"
+   },
+   {
+    "name": "line_kind",
+    "label": "Line Kind",
+    "list": true,
+    "hint": "product, metal, service or any"
+   },
+   {
+    "name": "divisions",
+    "label": "Divisions",
+    "list": true,
+    "hint": "D,M,W,C,L,X,A (A = object of art) or any"
+   },
+   {
+    "name": "metal_forms",
+    "label": "Metal Forms",
+    "list": true,
+    "hint": "jewellery, scrap, bullion, coin, rough or any"
+   },
+   {
+    "name": "purity_min",
+    "label": "Purity ≥",
+    "type": "number",
+    "list": true
+   },
+   {
+    "name": "purity_max",
+    "label": "Purity ≤",
+    "type": "number",
+    "list": true
+   },
+   {
+    "name": "party_registered",
+    "label": "Party VAT Registered",
+    "type": "select",
+    "options": [
+     "any",
+     "yes",
+     "no"
+    ],
+    "list": true
+   },
+   {
+    "name": "party_foreign",
+    "label": "Party Foreign",
+    "type": "select",
+    "options": [
+     "any",
+     "yes",
+     "no"
+    ]
+   },
+   {
+    "name": "tax_code",
+    "label": "Tax Category",
+    "type": "select",
+    "options": "ref:tax_categories",
+    "required": true,
+    "list": true
+   },
+   {
+    "name": "effective_from",
+    "label": "Effective From",
+    "type": "date",
+    "list": true
+   },
+   {
+    "name": "effective_to",
+    "label": "Effective To",
+    "type": "date"
+   },
+   {
+    "name": "notes",
+    "label": "Notes / consultant reference",
+    "type": "textarea"
+   },
+   {
+    "name": "is_active",
+    "label": "Active",
+    "type": "checkbox",
+    "default": 1,
+    "list": true
+   }
+  ]
+ },
+ "voucher_types": {
+  "table": "voucher_types",
+  "pk": "code",
+  "title": "Voucher Types & Numbering",
+  "view": "master.view",
+  "edit": "settings.manage",
+  "search": [
+   "code",
+   "name"
+  ],
+  "order": "sort_order",
+  "noCreate": true,
+  "noDelete": true,
+  "fields": [
+   {
+    "name": "code",
+    "label": "Code",
+    "readonly": true,
+    "list": true
+   },
+   {
+    "name": "name",
+    "label": "Name",
+    "required": true,
+    "list": true,
+    "width": 240
+   },
+   {
+    "name": "category",
+    "label": "Category",
+    "readonly": true,
+    "list": true
+   },
+   {
+    "name": "prefix",
+    "label": "Number Prefix",
+    "required": true,
+    "list": true
+   },
+   {
+    "name": "menu_group",
+    "label": "Menu Group",
+    "list": true
+   },
+   {
+    "name": "footer_wording",
+    "label": "Footer Wording",
+    "type": "textarea"
+   },
+   {
+    "name": "requires_approval",
+    "label": "Requires Approval",
+    "type": "checkbox",
+    "list": true
+   },
+   {
+    "name": "is_active",
+    "label": "Active",
+    "type": "checkbox",
+    "list": true
+   }
+  ]
+ },
+ "custom_fields": {
+  "table": "custom_fields",
+  "title": "Custom Product Fields",
+  "view": "master.view",
+  "edit": "settings.manage",
+  "search": [
+   "label",
+   "field_key"
+  ],
+  "fields": [
+   {
+    "name": "division_code",
+    "label": "Division",
+    "type": "select",
+    "options": "ref:divisions",
+    "required": true,
+    "list": true
+   },
+   {
+    "name": "field_key",
+    "label": "Field Key (no spaces)",
+    "required": true,
+    "list": true
+   },
+   {
+    "name": "label",
+    "label": "Label",
+    "required": true,
+    "list": true
+   },
+   {
+    "name": "field_type",
+    "label": "Type",
+    "type": "select",
+    "options": [
+     "text",
+     "number",
+     "date",
+     "select",
+     "textarea",
+     "checkbox"
+    ],
+    "list": true
+   },
+   {
+    "name": "options",
+    "label": "Options (comma separated, for select)"
+   },
+   {
+    "name": "is_searchable",
+    "label": "Searchable",
+    "type": "checkbox"
+   },
+   {
+    "name": "sort_order",
+    "label": "Sort",
+    "type": "number"
+   },
+   {
+    "name": "is_active",
+    "label": "Active",
+    "type": "checkbox",
+    "default": 1,
+    "list": true
+   }
+  ]
+ },
+ "financial_years": {
+  "table": "financial_years",
+  "title": "Financial Years",
+  "view": "master.view",
+  "edit": "fy.manage",
+  "search": [
+   "name"
+  ],
+  "order": "start_date",
+  "noDelete": true,
+  "defaults": {
+   "company_id": 1
+  },
+  "fields": [
+   {
+    "name": "name",
+    "label": "Name",
+    "required": true,
+    "list": true
+   },
+   {
+    "name": "start_date",
+    "label": "Start Date",
+    "type": "date",
+    "required": true,
+    "list": true
+   },
+   {
+    "name": "end_date",
+    "label": "End Date",
+    "type": "date",
+    "required": true,
+    "list": true
+   },
+   {
+    "name": "status",
+    "label": "Status",
+    "readonly": true,
+    "list": true
+   }
+  ]
+ },
+ "roles": {
+  "table": "roles",
+  "title": "Roles",
+  "view": "roles.manage",
+  "edit": "roles.manage",
+  "search": [
+   "name"
+  ],
+  "fields": [
+   {
+    "name": "name",
+    "label": "Role Name",
+    "required": true,
+    "list": true
+   },
+   {
+    "name": "description",
+    "label": "Description",
+    "list": true,
+    "width": 260
+   },
+   {
+    "name": "approval_limit",
+    "label": "Approval Limit (AED, 0 = none)",
+    "type": "number",
+    "list": true
+   }
+  ]
+ },
+ "users": {
+  "table": "users",
+  "title": "Users",
+  "view": "users.manage",
+  "edit": "users.manage",
+  "search": [
+   "username",
+   "full_name"
+  ],
+  "listSql": "SELECT u.*, r.name role_name, b.code branch_code FROM users u JOIN roles r ON r.id=u.role_id LEFT JOIN branches b ON b.id=u.default_branch_id",
+  "fields": [
+   {
+    "name": "username",
+    "label": "Username",
+    "required": true,
+    "list": true
+   },
+   {
+    "name": "full_name",
+    "label": "Full Name",
+    "list": true,
+    "width": 200
+   },
+   {
+    "name": "email",
+    "label": "Email"
+   },
+   {
+    "name": "phone",
+    "label": "Phone"
+   },
+   {
+    "name": "role_id",
+    "label": "Role",
+    "type": "select",
+    "options": "ref:roles",
+    "required": true
+   },
+   {
+    "name": "role_name",
+    "label": "Role",
+    "list": true,
+    "virtual": true
+   },
+   {
+    "name": "default_branch_id",
+    "label": "Default Branch",
+    "type": "select",
+    "options": "ref:branches",
+    "required": true
+   },
+   {
+    "name": "branch_code",
+    "label": "Branch",
+    "list": true,
+    "virtual": true
+   },
+   {
+    "name": "all_branches",
+    "label": "Access All Branches",
+    "type": "checkbox",
+    "list": true
+   },
+   {
+    "name": "branch_ids",
+    "label": "Permitted Branches",
+    "type": "multiselect",
+    "options": "ref:branches",
+    "virtual": true
+   },
+   {
+    "name": "new_password",
+    "label": "Password (leave blank to keep)",
+    "type": "password",
+    "virtual": true
+   },
+   {
+    "name": "must_change_password",
+    "label": "Must change password at next login",
+    "type": "checkbox"
+   },
+   {
+    "name": "is_active",
+    "label": "Active",
+    "type": "checkbox",
+    "default": 1,
+    "list": true
+   },
+   {
+    "name": "last_login",
+    "label": "Last Login",
+    "readonly": true,
+    "list": true
+   }
+  ]
+ }
+}

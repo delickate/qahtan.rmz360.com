@@ -1,0 +1,1099 @@
+{
+ "D": {
+  "title": "Jewellery Master",
+  "sections": [
+   [
+    "General",
+    [
+     {
+      "name": "code",
+      "label": "Product Code",
+      "required": true
+     },
+     {
+      "name": "description",
+      "label": "Description",
+      "wide": true
+     },
+     {
+      "name": "cost_centre_id",
+      "label": "Cost Centre",
+      "type": "select",
+      "options": "ref:cost_centres"
+     },
+     {
+      "name": "category",
+      "label": "Category",
+      "type": "select",
+      "options": "lookup:category",
+      "allowNew": true
+     },
+     {
+      "name": "brand",
+      "label": "Brand",
+      "type": "select",
+      "options": "lookup:brand",
+      "allowNew": true
+     },
+     {
+      "name": "product_type",
+      "label": "Product Type",
+      "type": "select",
+      "options": "lookup:product_type",
+      "allowNew": true
+     },
+     {
+      "name": "item_condition",
+      "label": "Condition",
+      "type": "select",
+      "options": [
+       {
+        "value": "new",
+        "label": "New"
+       },
+       {
+        "value": "second_hand",
+        "label": "Second Hand"
+       }
+      ]
+     },
+     {
+      "name": "is_object_of_art",
+      "label": "Object of Art",
+      "type": "checkbox"
+     }
+    ]
+   ],
+   [
+    "Metal & Weights",
+    [
+     {
+      "name": "metal_type_id",
+      "label": "Metal Type",
+      "type": "select",
+      "options": "ref:metal_types"
+     },
+     {
+      "name": "purity",
+      "label": "Metal Purity (‰)",
+      "type": "number"
+     },
+     {
+      "name": "gross_wt",
+      "label": "Gross Weight (g)",
+      "type": "number",
+      "dec": 3
+     },
+     {
+      "name": "net_wt",
+      "label": "Net Weight (g)",
+      "type": "number",
+      "dec": 3
+     },
+     {
+      "name": "stone_wt",
+      "label": "Stone Weight",
+      "type": "number",
+      "dec": 3
+     },
+     {
+      "name": "diamond_wt",
+      "label": "Diamond Weight (ct)",
+      "type": "number",
+      "dec": 3
+     },
+     {
+      "name": "colorstone_wt",
+      "label": "Color Stone Weight (ct)",
+      "type": "number",
+      "dec": 3
+     },
+     {
+      "name": "pcs",
+      "label": "Pieces",
+      "type": "number",
+      "dec": 0
+     }
+    ]
+   ],
+   [
+    "Purchase, Pricing & Location",
+    [
+     {
+      "name": "purchase_date",
+      "label": "Purchase Date",
+      "type": "date",
+      "stockLocked": true
+     },
+     {
+      "name": "supplier_id",
+      "label": "Supplier",
+      "type": "select",
+      "options": "ref:suppliers",
+      "stockLocked": true
+     },
+     {
+      "name": "purchase_invoice_no",
+      "label": "Purchase Invoice No",
+      "stockLocked": true
+     },
+     {
+      "name": "cost",
+      "label": "Cost (AED)",
+      "type": "number",
+      "stockLocked": true
+     },
+     {
+      "name": "tag_description",
+      "label": "Tag Description",
+      "wide": true
+     },
+     {
+      "name": "tag_amount",
+      "label": "Tag Amount",
+      "type": "number"
+     },
+     {
+      "name": "selling_amount",
+      "label": "Selling Amount",
+      "type": "number"
+     },
+     {
+      "name": "tag_price",
+      "label": "Tag Price",
+      "type": "number"
+     },
+     {
+      "name": "branch_id",
+      "label": "Branch",
+      "type": "select",
+      "options": "ref:branches",
+      "stockLocked": true
+     },
+     {
+      "name": "location_id",
+      "label": "Location",
+      "type": "select",
+      "options": "ref:locations"
+     },
+     {
+      "name": "barcode",
+      "label": "Barcode (blank = code)"
+     },
+     {
+      "name": "remarks",
+      "label": "Remarks",
+      "type": "textarea",
+      "wide": true
+     }
+    ]
+   ]
+  ]
+ },
+ "M": {
+  "title": "Manufactured Jewellery Master",
+  "sections": [
+   [
+    "General",
+    [
+     {
+      "name": "code",
+      "label": "Product Code",
+      "required": true
+     },
+     {
+      "name": "description",
+      "label": "Description",
+      "wide": true
+     },
+     {
+      "name": "cost_centre_id",
+      "label": "Cost Centre",
+      "type": "select",
+      "options": "ref:cost_centres"
+     },
+     {
+      "name": "category",
+      "label": "Category",
+      "type": "select",
+      "options": "lookup:category",
+      "allowNew": true
+     },
+     {
+      "name": "brand",
+      "label": "Brand",
+      "type": "select",
+      "options": "lookup:brand",
+      "allowNew": true
+     },
+     {
+      "name": "product_type",
+      "label": "Product Type",
+      "type": "select",
+      "options": "lookup:product_type",
+      "allowNew": true
+     }
+    ]
+   ],
+   [
+    "Metal & Weights",
+    [
+     {
+      "name": "metal_type_id",
+      "label": "Metal Type",
+      "type": "select",
+      "options": "ref:metal_types"
+     },
+     {
+      "name": "purity",
+      "label": "Metal Purity (‰)",
+      "type": "number"
+     },
+     {
+      "name": "gross_wt",
+      "label": "Gross Weight (g)",
+      "type": "number",
+      "dec": 3
+     },
+     {
+      "name": "net_wt",
+      "label": "Net Weight (g)",
+      "type": "number",
+      "dec": 3
+     },
+     {
+      "name": "stone_wt",
+      "label": "Stone Weight",
+      "type": "number",
+      "dec": 3
+     },
+     {
+      "name": "diamond_wt",
+      "label": "Diamond Weight (ct)",
+      "type": "number",
+      "dec": 3
+     },
+     {
+      "name": "colorstone_wt",
+      "label": "Color Stone Weight (ct)",
+      "type": "number",
+      "dec": 3
+     },
+     {
+      "name": "pcs",
+      "label": "Pieces",
+      "type": "number",
+      "dec": 0
+     }
+    ]
+   ],
+   [
+    "Pricing & Location",
+    [
+     {
+      "name": "purchase_date",
+      "label": "Purchase Date",
+      "type": "date",
+      "stockLocked": true
+     },
+     {
+      "name": "supplier_id",
+      "label": "Supplier",
+      "type": "select",
+      "options": "ref:suppliers",
+      "stockLocked": true
+     },
+     {
+      "name": "purchase_invoice_no",
+      "label": "Purchase Invoice No",
+      "stockLocked": true
+     },
+     {
+      "name": "cost",
+      "label": "Cost (AED)",
+      "type": "number",
+      "stockLocked": true
+     },
+     {
+      "name": "tag_description",
+      "label": "Tag Description",
+      "wide": true
+     },
+     {
+      "name": "tag_amount",
+      "label": "Tag Amount",
+      "type": "number"
+     },
+     {
+      "name": "selling_amount",
+      "label": "Selling Amount",
+      "type": "number"
+     },
+     {
+      "name": "tag_price",
+      "label": "Tag Price",
+      "type": "number"
+     },
+     {
+      "name": "branch_id",
+      "label": "Branch",
+      "type": "select",
+      "options": "ref:branches",
+      "stockLocked": true
+     },
+     {
+      "name": "location_id",
+      "label": "Location",
+      "type": "select",
+      "options": "ref:locations"
+     },
+     {
+      "name": "barcode",
+      "label": "Barcode (blank = code)"
+     },
+     {
+      "name": "remarks",
+      "label": "Remarks",
+      "type": "textarea",
+      "wide": true
+     }
+    ]
+   ]
+  ]
+ },
+ "W": {
+  "title": "Watch Master",
+  "sections": [
+   [
+    "General",
+    [
+     {
+      "name": "code",
+      "label": "Product Code",
+      "required": true
+     },
+     {
+      "name": "description",
+      "label": "Description",
+      "wide": true
+     },
+     {
+      "name": "cost_centre_id",
+      "label": "Cost Centre",
+      "type": "select",
+      "options": "ref:cost_centres"
+     },
+     {
+      "name": "category",
+      "label": "Category",
+      "type": "select",
+      "options": "lookup:category",
+      "allowNew": true
+     },
+     {
+      "name": "brand",
+      "label": "Brand",
+      "type": "select",
+      "options": "lookup:brand",
+      "allowNew": true
+     },
+     {
+      "name": "model_no",
+      "label": "Model Number"
+     },
+     {
+      "name": "serial_no",
+      "label": "Serial Number"
+     },
+     {
+      "name": "limited_no",
+      "label": "Limited Number",
+      "type": "text",
+      "attr": true,
+      "allowNew": false
+     },
+     {
+      "name": "item_condition",
+      "label": "Condition",
+      "type": "select",
+      "options": [
+       {
+        "value": "new",
+        "label": "New"
+       },
+       {
+        "value": "second_hand",
+        "label": "Second Hand"
+       }
+      ]
+     }
+    ]
+   ],
+   [
+    "Specification",
+    [
+     {
+      "name": "strap_type",
+      "label": "Strap Type",
+      "type": "select",
+      "options": "lookup:strap_type",
+      "attr": true,
+      "allowNew": true
+     },
+     {
+      "name": "strap_color",
+      "label": "Strap Color",
+      "type": "text",
+      "attr": true,
+      "allowNew": false
+     },
+     {
+      "name": "dial_shape",
+      "label": "Dial Shape",
+      "type": "select",
+      "options": "lookup:dial_shape",
+      "attr": true,
+      "allowNew": true
+     },
+     {
+      "name": "dial_color",
+      "label": "Dial Color",
+      "type": "select",
+      "options": "lookup:dial_color",
+      "attr": true,
+      "allowNew": true
+     },
+     {
+      "name": "bezel",
+      "label": "Bezel",
+      "type": "text",
+      "attr": true,
+      "allowNew": false
+     },
+     {
+      "name": "material",
+      "label": "Material",
+      "type": "select",
+      "options": "lookup:watch_material",
+      "attr": true,
+      "allowNew": true
+     },
+     {
+      "name": "movement",
+      "label": "Movement",
+      "type": "select",
+      "options": "lookup:movement",
+      "attr": true,
+      "allowNew": true
+     },
+     {
+      "name": "size",
+      "label": "Size (mm)",
+      "type": "text",
+      "attr": true,
+      "allowNew": false
+     },
+     {
+      "name": "box_papers",
+      "label": "Box & Papers",
+      "type": "select",
+      "options": [
+       {
+        "value": "Full Set",
+        "label": "Full Set"
+       },
+       {
+        "value": "Box Only",
+        "label": "Box Only"
+       },
+       {
+        "value": "Papers Only",
+        "label": "Papers Only"
+       },
+       {
+        "value": "None",
+        "label": "None"
+       }
+      ],
+      "attr": true,
+      "allowNew": true
+     },
+     {
+      "name": "pcs",
+      "label": "Pieces",
+      "type": "number",
+      "dec": 0
+     }
+    ]
+   ],
+   [
+    "Purchase, Pricing & Location",
+    [
+     {
+      "name": "purchase_date",
+      "label": "Purchase Date",
+      "type": "date",
+      "stockLocked": true
+     },
+     {
+      "name": "supplier_id",
+      "label": "Supplier",
+      "type": "select",
+      "options": "ref:suppliers",
+      "stockLocked": true
+     },
+     {
+      "name": "purchase_invoice_no",
+      "label": "Purchase Invoice No",
+      "stockLocked": true
+     },
+     {
+      "name": "cost",
+      "label": "Cost (AED)",
+      "type": "number",
+      "stockLocked": true
+     },
+     {
+      "name": "tag_description",
+      "label": "Tag Description",
+      "wide": true
+     },
+     {
+      "name": "tag_amount",
+      "label": "Tag Amount",
+      "type": "number"
+     },
+     {
+      "name": "selling_amount",
+      "label": "Selling Amount",
+      "type": "number"
+     },
+     {
+      "name": "tag_price",
+      "label": "Tag Price",
+      "type": "number"
+     },
+     {
+      "name": "branch_id",
+      "label": "Branch",
+      "type": "select",
+      "options": "ref:branches",
+      "stockLocked": true
+     },
+     {
+      "name": "location_id",
+      "label": "Location",
+      "type": "select",
+      "options": "ref:locations"
+     },
+     {
+      "name": "barcode",
+      "label": "Barcode (blank = code)"
+     },
+     {
+      "name": "remarks",
+      "label": "Remarks",
+      "type": "textarea",
+      "wide": true
+     }
+    ]
+   ]
+  ]
+ },
+ "C": {
+  "title": "Color Stone Master",
+  "sections": [
+   [
+    "General",
+    [
+     {
+      "name": "code",
+      "label": "Product Code",
+      "required": true
+     },
+     {
+      "name": "description",
+      "label": "Description",
+      "wide": true
+     },
+     {
+      "name": "cost_centre_id",
+      "label": "Cost Centre",
+      "type": "select",
+      "options": "ref:cost_centres"
+     },
+     {
+      "name": "category",
+      "label": "Category",
+      "type": "select",
+      "options": "lookup:category",
+      "allowNew": true
+     },
+     {
+      "name": "stone_type",
+      "label": "Stone Type",
+      "type": "select",
+      "options": "lookup:stone_type",
+      "attr": true,
+      "allowNew": true
+     },
+     {
+      "name": "color",
+      "label": "Color",
+      "type": "select",
+      "options": "lookup:color",
+      "attr": true,
+      "allowNew": true
+     },
+     {
+      "name": "shape",
+      "label": "Shape",
+      "type": "select",
+      "options": "lookup:shape",
+      "attr": true,
+      "allowNew": true
+     },
+     {
+      "name": "origin_country",
+      "label": "Origin",
+      "type": "text",
+      "attr": true,
+      "allowNew": false
+     },
+     {
+      "name": "treatment",
+      "label": "Treatment",
+      "type": "text",
+      "attr": true,
+      "allowNew": false
+     }
+    ]
+   ],
+   [
+    "Certificate & Measurements",
+    [
+     {
+      "name": "size",
+      "label": "Size",
+      "type": "text",
+      "attr": true,
+      "allowNew": false
+     },
+     {
+      "name": "comments",
+      "label": "Comments",
+      "type": "textarea",
+      "attr": true,
+      "allowNew": false
+     },
+     {
+      "name": "laboratory",
+      "label": "Laboratory",
+      "type": "select",
+      "options": "lookup:laboratory",
+      "allowNew": true
+     },
+     {
+      "name": "certificate_no",
+      "label": "Certificate Number"
+     },
+     {
+      "name": "certificate_date",
+      "label": "Certificate Date",
+      "type": "date"
+     },
+     {
+      "name": "measure_length",
+      "label": "Measurement Length (mm)",
+      "type": "number",
+      "attr": true,
+      "allowNew": false
+     },
+     {
+      "name": "measure_width",
+      "label": "Measurement Width (mm)",
+      "type": "number",
+      "attr": true,
+      "allowNew": false
+     },
+     {
+      "name": "measure_depth",
+      "label": "Measurement Depth (mm)",
+      "type": "number",
+      "attr": true,
+      "allowNew": false
+     },
+     {
+      "name": "carat_wt",
+      "label": "Carat Weight",
+      "type": "number",
+      "dec": 3
+     },
+     {
+      "name": "pcs",
+      "label": "Pieces",
+      "type": "number",
+      "dec": 0
+     }
+    ]
+   ],
+   [
+    "Purchase, Pricing & Location",
+    [
+     {
+      "name": "purchase_date",
+      "label": "Purchase Date",
+      "type": "date",
+      "stockLocked": true
+     },
+     {
+      "name": "supplier_id",
+      "label": "Supplier",
+      "type": "select",
+      "options": "ref:suppliers",
+      "stockLocked": true
+     },
+     {
+      "name": "purchase_invoice_no",
+      "label": "Purchase Invoice No",
+      "stockLocked": true
+     },
+     {
+      "name": "cost",
+      "label": "Cost (AED)",
+      "type": "number",
+      "stockLocked": true
+     },
+     {
+      "name": "tag_description",
+      "label": "Tag Description",
+      "wide": true
+     },
+     {
+      "name": "tag_amount",
+      "label": "Tag Amount",
+      "type": "number"
+     },
+     {
+      "name": "selling_amount",
+      "label": "Selling Amount",
+      "type": "number"
+     },
+     {
+      "name": "tag_price",
+      "label": "Tag Price",
+      "type": "number"
+     },
+     {
+      "name": "branch_id",
+      "label": "Branch",
+      "type": "select",
+      "options": "ref:branches",
+      "stockLocked": true
+     },
+     {
+      "name": "location_id",
+      "label": "Location",
+      "type": "select",
+      "options": "ref:locations"
+     },
+     {
+      "name": "barcode",
+      "label": "Barcode (blank = code)"
+     },
+     {
+      "name": "remarks",
+      "label": "Remarks",
+      "type": "textarea",
+      "wide": true
+     }
+    ]
+   ]
+  ]
+ },
+ "L": {
+  "title": "Diamond / Loose Stone Master",
+  "sections": [
+   [
+    "General",
+    [
+     {
+      "name": "code",
+      "label": "Product Code",
+      "required": true
+     },
+     {
+      "name": "description",
+      "label": "Description",
+      "wide": true
+     },
+     {
+      "name": "cost_centre_id",
+      "label": "Cost Centre",
+      "type": "select",
+      "options": "ref:cost_centres"
+     },
+     {
+      "name": "category",
+      "label": "Category",
+      "type": "select",
+      "options": "lookup:category",
+      "allowNew": true
+     },
+     {
+      "name": "diamond_type",
+      "label": "Diamond Type",
+      "type": "select",
+      "options": "lookup:diamond_type",
+      "attr": true,
+      "allowNew": true
+     },
+     {
+      "name": "color",
+      "label": "Color",
+      "type": "select",
+      "options": "lookup:color",
+      "attr": true,
+      "allowNew": true
+     },
+     {
+      "name": "clarity",
+      "label": "Clarity",
+      "type": "select",
+      "options": "lookup:clarity",
+      "attr": true,
+      "allowNew": true
+     },
+     {
+      "name": "shape",
+      "label": "Shape",
+      "type": "select",
+      "options": "lookup:shape",
+      "attr": true,
+      "allowNew": true
+     }
+    ]
+   ],
+   [
+    "Certificate & Measurements",
+    [
+     {
+      "name": "size",
+      "label": "Size",
+      "type": "text",
+      "attr": true,
+      "allowNew": false
+     },
+     {
+      "name": "comments",
+      "label": "Comments",
+      "type": "textarea",
+      "attr": true,
+      "allowNew": false
+     },
+     {
+      "name": "laboratory",
+      "label": "Laboratory",
+      "type": "select",
+      "options": "lookup:laboratory",
+      "allowNew": true
+     },
+     {
+      "name": "certificate_no",
+      "label": "Certificate Number"
+     },
+     {
+      "name": "certificate_date",
+      "label": "Certificate Date",
+      "type": "date"
+     },
+     {
+      "name": "measure_length",
+      "label": "Measurement Length (mm)",
+      "type": "number",
+      "attr": true,
+      "allowNew": false
+     },
+     {
+      "name": "measure_width",
+      "label": "Measurement Width (mm)",
+      "type": "number",
+      "attr": true,
+      "allowNew": false
+     },
+     {
+      "name": "measure_depth",
+      "label": "Measurement Depth (mm)",
+      "type": "number",
+      "attr": true,
+      "allowNew": false
+     },
+     {
+      "name": "carat_wt",
+      "label": "Carat Weight",
+      "type": "number",
+      "dec": 3
+     },
+     {
+      "name": "pcs",
+      "label": "Pieces",
+      "type": "number",
+      "dec": 0
+     }
+    ]
+   ],
+   [
+    "Grading",
+    [
+     {
+      "name": "cut",
+      "label": "Cut",
+      "type": "select",
+      "options": "lookup:cut",
+      "attr": true,
+      "allowNew": true
+     },
+     {
+      "name": "polish",
+      "label": "Polish",
+      "type": "select",
+      "options": "lookup:polish",
+      "attr": true,
+      "allowNew": true
+     },
+     {
+      "name": "symmetry",
+      "label": "Symmetry",
+      "type": "select",
+      "options": "lookup:symmetry",
+      "attr": true,
+      "allowNew": true
+     },
+     {
+      "name": "fluorescence",
+      "label": "Fluorescence",
+      "type": "text",
+      "attr": true,
+      "allowNew": false
+     },
+     {
+      "name": "table_pct",
+      "label": "Table %",
+      "type": "number",
+      "attr": true,
+      "allowNew": false
+     },
+     {
+      "name": "overall_height",
+      "label": "Overall Height / Depth %",
+      "type": "number",
+      "attr": true,
+      "allowNew": false
+     },
+     {
+      "name": "crown_height",
+      "label": "Crown Height",
+      "type": "number",
+      "attr": true,
+      "allowNew": false
+     },
+     {
+      "name": "girdle",
+      "label": "Girdle",
+      "type": "select",
+      "options": "lookup:girdle",
+      "attr": true,
+      "allowNew": true
+     },
+     {
+      "name": "pavilion_depth",
+      "label": "Pavilion Depth",
+      "type": "number",
+      "attr": true,
+      "allowNew": false
+     },
+     {
+      "name": "culet",
+      "label": "Culet",
+      "type": "select",
+      "options": "lookup:culet",
+      "attr": true,
+      "allowNew": true
+     }
+    ]
+   ],
+   [
+    "Purchase, Pricing & Location",
+    [
+     {
+      "name": "purchase_date",
+      "label": "Purchase Date",
+      "type": "date",
+      "stockLocked": true
+     },
+     {
+      "name": "supplier_id",
+      "label": "Supplier",
+      "type": "select",
+      "options": "ref:suppliers",
+      "stockLocked": true
+     },
+     {
+      "name": "purchase_invoice_no",
+      "label": "Purchase Invoice No",
+      "stockLocked": true
+     },
+     {
+      "name": "cost",
+      "label": "Cost (AED)",
+      "type": "number",
+      "stockLocked": true
+     },
+     {
+      "name": "tag_description",
+      "label": "Tag Description",
+      "wide": true
+     },
+     {
+      "name": "tag_amount",
+      "label": "Tag Amount",
+      "type": "number"
+     },
+     {
+      "name": "selling_amount",
+      "label": "Selling Amount",
+      "type": "number"
+     },
+     {
+      "name": "tag_price",
+      "label": "Tag Price",
+      "type": "number"
+     },
+     {
+      "name": "branch_id",
+      "label": "Branch",
+      "type": "select",
+      "options": "ref:branches",
+      "stockLocked": true
+     },
+     {
+      "name": "location_id",
+      "label": "Location",
+      "type": "select",
+      "options": "ref:locations"
+     },
+     {
+      "name": "barcode",
+      "label": "Barcode (blank = code)"
+     },
+     {
+      "name": "remarks",
+      "label": "Remarks",
+      "type": "textarea",
+      "wide": true
+     }
+    ]
+   ]
+  ]
+ }
+}
