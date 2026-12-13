@@ -9,17 +9,18 @@
     <title>{{ config('app.name', 'Qahtan Jewellery ERP') }}</title>
     <link rel="stylesheet" href="{{ asset('erp/css/app.css') }}?v={{ filemtime(public_path('erp/css/app.css')) }}">
     <link rel="stylesheet" href="{{ asset('erp/web/web.css') }}?v={{ filemtime(public_path('erp/web/web.css')) }}">
+    <link rel="stylesheet" href="{{ asset('erp/css/office2010.css') }}?v={{ filemtime(public_path('erp/css/office2010.css')) }}">
 </head>
 <body>
     <div id="root"></div>
     <div id="modals"></div>
     <div id="toasts"></div>
     <noscript>JavaScript is required for the ERP.</noscript>
-    @php($v = filemtime(public_path('erp/js/core.js')))
+    @php($v = max(array_map('filemtime', array_merge(glob(public_path('erp/js/*.js')), glob(public_path('erp/js/screens/*.js'))))))
     <script src="{{ asset('erp/web/web-shim.js') }}?v={{ filemtime(public_path('erp/web/web-shim.js')) }}"></script>
     <script src="{{ asset('erp/js/tax-engine.js') }}?v={{ $v }}"></script>
     <script src="{{ asset('erp/vendor/JsBarcode.all.min.js') }}"></script>
-    @foreach (['core', 'print', 'shell', 'screens/dashboard', 'screens/crud', 'screens/products', 'screens/voucher', 'screens/pos', 'screens/manufacturing', 'screens/reports', 'screens/admin', 'boot'] as $s)
+    @foreach (['core', 'icons', 'print', 'shell', 'nav', 'screens/dashboard', 'screens/crud', 'screens/masters', 'screens/products', 'screens/voucher', 'screens/pos', 'screens/manufacturing', 'screens/reports', 'screens/admin', 'boot'] as $s)
         <script src="{{ asset('erp/js/' . $s . '.js') }}?v={{ $v }}"></script>
     @endforeach
 </body>

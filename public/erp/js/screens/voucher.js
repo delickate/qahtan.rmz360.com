@@ -24,7 +24,7 @@ const Vouchers = {
         { key: 'party_name', label: 'Party', width: 240 }, { key: 'branch', label: 'Branch' }, ...(vt && /transfer/.test(vt.category) ? [{ key: 'to_branch', label: 'To Branch' }, { key: 'transfer_status', label: 'Transfer', type: 'badge' }] : []),
         { key: 'reference', label: 'Reference' }, { key: 'currency', label: 'Cur' }, { key: 'net_total', label: 'Amount', type: 'money' }, { key: 'vat_total', label: 'VAT', type: 'money' },
         { key: 'base_net_total', label: 'AED', type: 'money', total: true }, { key: 'status', label: 'Status', type: 'badge' }, { key: 'approval_status', label: 'Approval', render: r => r.approval_status !== 'none' ? UI.badge(r.approval_status) : '' },
-        { key: 'created_by_name', label: 'User' }], rows: [], onOpen: r => Vouchers.edit(r.voucher_type, r.id), height: 'calc(100vh - 230px)' });
+        { key: 'created_by_name', label: 'User' }], rows: [], onOpen: r => Vouchers.edit(r.voucher_type, r.id), height: '100%' });
       const reload = async () => {
         const f = { from: from.value, to: to.value, search: search.value, status: status.value, types: code ? [code] : (typeSel.value ? [typeSel.value] : null) };
         if (opts.incoming) { f.transfer_status = 'in_transit'; f.from = '2000-01-01'; }
@@ -34,13 +34,23 @@ const Vouchers = {
       [from, to, status].forEach(i => i.addEventListener('change', reload));
       search.addEventListener('keydown', e => { if (e.key === 'Enter') reload(); });
       const perm = vt ? Vouchers.permFor(vt.category) : 'accounting';
-      el.append(h('div.page', null,
-        h('div.page-h', null, h('h2', null, tab.title), vt ? h('span.sub', null, vt.code + ' · ' + fmt.label(vt.category)) : null,
-          h('div.actions', null, vt && can(perm + '.create') && !['transfer_in'].includes(vt.category) ? h('button.btn.primary', { onclick: () => Vouchers.edit(code) }, '+ New ' + vt.name) : null)),
-        h('div.toolbar', null, UI.field('From', from), UI.field('To', to), typeSel ? UI.field('Type', typeSel) : null, UI.field('Status', status), h('label.field.grow', null, 'Search', search),
-          h('button.btn', { onclick: reload }, 'Refresh'), h('button.btn', { onclick: () => Reports.exportRows(tab.title, grid._cols || [], grid.rows(), 'xlsx') }, 'Excel')),
+      const canAdd = vt && can(perm + '.create') && !['transfer_in'].includes(vt.category);
+      const filters = h('div.page-tools', null, UI.field('From', from), UI.field('To', to), typeSel ? UI.field('Type', typeSel) : null, UI.field('Status', status), h('label.field.grow', null, 'Search', search),
+        h('button.btn', { onclick: reload }, 'Find'), vt ? h('span.muted', { style: { marginLeft: 'auto' } }, vt.code + ' · ' + fmt.label(vt.category)) : null);
+      const openSel = () => { const r = grid.focused(); if (r) Vouchers.edit(r.voucher_type, r.id); else UI.toast('Select a document first', 'warn'); };
+      el.append(h('div.listwin', null,
+        UI.ribbon({ flat: true, tabs: [{ name: 'Home', groups: [[
+          { label: 'Add', icon: 'add', onClick: () => Vouchers.edit(code), disabled: !canAdd },
+          { label: 'Edit', icon: 'edit', onClick: openSel },
+          { label: 'Refresh', icon: 'refresh', onClick: reload },
+          { label: 'Export', icon: 'export', onClick: () => Reports.exportRows(tab.title, grid._cols || [], grid.view(), 'xlsx') },
+          { label: 'Full Search', icon: 'fullsearch', onClick: () => { filters.classList.toggle('hidden'); if (!filters.classList.contains('hidden')) search.focus(); } },
+          { label: 'Quick Filter', icon: 'filter', onClick: () => grid.toggleFilterRow() },
+          { label: 'Advanced Filter', icon: 'advfilter', onClick: () => grid.advancedFilter() },
+          { label: 'Layout', icon: 'layout', onClick: () => grid.layoutDialog() }], [{ label: 'Exit', icon: 'exit', onClick: () => tab.close() }]] }] }),
+        filters,
         opts.incoming ? h('div.banner.info', null, 'Transfers sent to this branch awaiting confirmation. Open a transfer and click "Approve & Receive".') : null,
-        grid));
+        h('div.listwin-grid', null, grid), UI.modeBar('', 'Field Description')));
       grid._cols = [{ key: 'voucher_date', label: 'Date', type: 'date' }, { key: 'voucher_no', label: 'Doc No' }, { key: 'voucher_type', label: 'Type' }, { key: 'party_name', label: 'Party' }, { key: 'branch', label: 'Branch' },
         { key: 'net_total', label: 'Amount', type: 'money' }, { key: 'base_net_total', label: 'AED', type: 'money' }, { key: 'status', label: 'Status' }];
       tab.onActivate = reload;
@@ -86,7 +96,7 @@ class VoucherEditor {
   async init(id, preset) {
     if (id) {
       this.v = await api('vouchers.get', id);
-      this.tab.setTitle(this.v.voucher_no);
+      this.tab.setTitle(this.vt.name + ' - ' + this.v.voucher_no);
     } else {
       const walkin = (await Refs.get('ref:customers')).find(c => c.is_walkin);
       this.v = { voucher_type: this.vt.code, voucher_date: fmt.today(), branch_id: App.session.branch.id, currency: 'AED', exchange_rate: 1, status: 'draft', lines: [], payments: [], allocations: [], extra: {},
@@ -179,29 +189,55 @@ class VoucherEditor {
     const status = h('span', null, UI.badge(v.status), v.approval_status && v.approval_status !== 'none' ? ' ' : '', v.approval_status && v.approval_status !== 'none' ? UI.badge(v.approval_status) : '',
       v.transfer_status && v.transfer_status !== 'none' ? h('span', null, ' ', UI.badge(v.transfer_status)) : '');
     const perm = Vouchers.permFor(this.cat);
-    const btn = (label, cls, fn, show = true, title) => show ? h('button.btn' + (cls ? '.' + cls : ''), { onclick: fn, title }, label) : null;
-    const actions = h('div.actions', null,
-      btn('+ New', '', () => Vouchers.edit(vt.code), can(perm + '.create') && this.cat !== 'transfer_in'),
-      btn('Save Draft', '', () => this.save(false), !this.ro && can(perm + '.create')),
-      btn('Save & Post  F9', 'primary', () => this.save(true), !this.ro && can(perm + '.create')),
-      btn('Approve & Post', 'ok', () => this.approve(), v.id && v.status === 'draft' && v.approval_status === 'pending' && can('approve.vouchers')),
-      btn('Reject', 'danger', () => this.reject(), v.id && v.status === 'draft' && v.approval_status === 'pending' && can('approve.vouchers')),
-      btn('Approve & Receive', 'ok', () => this.receive(), v.voucher_type === 'BTO' && v.transfer_status === 'in_transit' && can('transfers.receive') && App.session.user.branches.includes(v.to_branch_id)),
-      btn('Convert to Invoice', 'gold', () => this.convert(), v.voucher_type === 'PRF' && v.id && !v.converted_voucher_id && v.status !== 'cancelled'),
-      btn('Print', '', () => this.printDialog(), !!v.id),
-      btn('Copy', '', () => this.copy(), !!v.id && can(perm + '.create')),
-      btn('Accounting', '', () => this.showGl(), !!v.id && v.status !== 'draft'),
-      btn('Cancel Document', 'danger', () => this.cancelDoc(), v.id && (v.status === 'posted' && can(perm + '.cancel') || v.status === 'draft')),
-      btn('Audit', '', () => Admin.audit({ entity: 'voucher', entity_id: v.id }), !!v.id && can('audit.view')));
+    const canCreate = can(perm + '.create');
+    const ok = (fn, show) => show ? fn : null; // null = button shown disabled (as in the desktop ribbon)
+    const isSale = ['sales', 'sales_return'].includes(this.cat);
+    const ribbon = UI.entryRibbon({
+      new: ok(() => Vouchers.edit(vt.code), canCreate && this.cat !== 'transfer_in'),
+      edit: null,
+      delete: ok(() => this.cancelDoc(), v.id && (v.status === 'posted' && can(perm + '.cancel') || v.status === 'draft')),
+      refresh: ok(() => this.init(v.id), !!v.id),
+      search: () => Vouchers.list(vt.code),
+      first: () => this.navigate('first'), prev: () => this.navigate('prev'), next: () => this.navigate('next'), last: () => this.navigate('last'),
+      print: ok(() => this.printDialog(), !!v.id),
+      ...(isSale ? { certificate: ok(() => this.printDialog(), !!v.id) } : {}),
+      audit: ok(() => Admin.audit({ entity: 'voucher', entity_id: v.id }), !!v.id && can('audit.view')),
+      post: ok(() => this.save(true), !this.ro && canCreate),
+      attach: null,
+      log: ok(() => this.showGl(), !!v.id && v.status !== 'draft'),
+      copy: ok(() => this.copy(), !!v.id && canCreate),
+      exit: () => this.tab.close()
+    });
+    ribbon.btn('Delete') && (ribbon.btn('Delete').title = 'Cancel document');
+    ribbon.btn('Log') && (ribbon.btn('Log').title = 'Accounting entries (GL)');
+    ribbon.btn('Post') && (ribbon.btn('Post').title = 'Save & Post (F9)');
+    // workflow actions that only apply to some documents
+    const wf = [
+      [v.id && v.status === 'draft' && v.approval_status === 'pending' && can('approve.vouchers'), 'Approve & Post', 'approve', () => this.approve()],
+      [v.id && v.status === 'draft' && v.approval_status === 'pending' && can('approve.vouchers'), 'Reject', 'cancel', () => this.reject()],
+      [v.voucher_type === 'BTO' && v.transfer_status === 'in_transit' && can('transfers.receive') && App.session.user.branches.includes(v.to_branch_id), 'Approve & Receive', 'approve', () => this.receive()],
+      [v.voucher_type === 'PRF' && v.id && !v.converted_voucher_id && v.status !== 'cancelled', 'Convert to Invoice', 'post', () => this.convert()]].filter(x => x[0]);
+    if (wf.length) {
+      const g = h('div.rgroup');
+      wf.forEach(([, label, icon, fn]) => g.append(h('button.rbtn', { onclick: fn }, Icons.svg(icon, 32), h('span', null, label))));
+      const body = ribbon.querySelector('.ribbon-body'); body.insertBefore(g, body.lastElementChild);
+    }
     this.banner = h('div');
-    this.el.append(h('div.page', null,
-      h('div.page-h', null, h('div.v-title', null, h('h2', null, vt.name), h('span.no', null, v.voucher_no || 'NEW'), status), actions),
-      v.status === 'cancelled' && v.extra && v.extra.cancel_reason ? h('div.banner.bad', null, `Cancelled by ${v.extra.cancelled_by || ''}: ${v.extra.cancel_reason}`) : null,
-      v.converted_no ? h('div.banner.ok', null, 'Converted to invoice ', h('b', null, v.converted_no)) : null,
-      this.banner,
-      h('div.card', null, this.renderHeader()),
-      this.isAcc ? this.renderAccountLines() : this.renderItemLines(),
-      h('div.v-foot', null, h('div.col', null, this.hasPay ? this.renderPayments() : null, this.renderAllocations(), this.renderNarration()), this.totalsEl = h('div.totals'))));
+    const saveBtn = (label, cls, fn) => h('button.btn' + (cls ? '.' + cls : ''), { onclick: fn, disabled: this.ro || !canCreate }, label);
+    this.el.append(h('div.entrywin', null, ribbon,
+      h('div.entry-body', null,
+        h('div.v-title', null, h('b', null, vt.name), h('span.no', null, v.voucher_no || 'NEW'), status),
+        v.status === 'cancelled' && v.extra && v.extra.cancel_reason ? h('div.banner.bad', null, `Cancelled by ${v.extra.cancelled_by || ''}: ${v.extra.cancel_reason}`) : null,
+        v.converted_no ? h('div.banner.ok', null, 'Converted to invoice ', h('b', null, v.converted_no)) : null,
+        this.banner,
+        h('div.card', null, h('h3', null, this.isAcc ? 'Voucher Details' : 'Invoice Details'), this.renderHeader()),
+        (() => { const c = this.isAcc ? this.renderAccountLines() : this.renderItemLines(); c.prepend(h('h3', null, this.isAcc ? 'Account Lines' : 'Line Items')); return c; })(),
+        h('div.v-foot', null, h('div.col', null, this.hasPay ? this.renderPayments() : null, this.renderAllocations(), this.renderNarration()), this.totalsEl = h('div.totals'))),
+      h('div.entry-foot', null, h('div.grow'),
+        saveBtn('Save & New', '', async () => { if (await this.save(false)) Vouchers.edit(vt.code); }),
+        saveBtn('Save', 'primary', () => this.save(false)),
+        h('button.btn', { onclick: () => this.tab.close() }, 'Cancel')),
+      UI.modeBar(this.ro ? 'View' : (v.id ? 'Edit' : 'New'), this.ro ? 'Posted documents are read-only - use Delete to cancel' : 'Save keeps a draft - Post (F9) updates stock and accounts')));
     this.renderBanner();
     this.refreshTotals();
     this.el.onkeydown = e => { if (e.key === 'F9' && !this.ro) { e.preventDefault(); this.save(true); } };
@@ -692,17 +728,28 @@ class VoucherEditor {
 
   async save(post) {
     const p = this.payload(post);
-    if (post && !await UI.confirm(`Post ${this.vt.name}? Posted documents update stock and accounts and cannot be edited (only cancelled / returned).`, { ok: 'Post' })) return;
+    if (post && !await UI.confirm(`Post ${this.vt.name}? Posted documents update stock and accounts and cannot be edited (only cancelled / returned).`, { ok: 'Post' })) return false;
     try {
       const r = await withStockConfirm(async (confirm) => api('vouchers.save', { ...p, confirm_negative: confirm }));
-      if (!r) return;
+      if (!r) return false;
       this.tab.dirty = false;
       UI.toast(r.message || `${r.voucher_no} ${r.status === 'posted' ? 'posted' : 'saved as draft'}`, r.message ? 'warn' : 'ok');
-      this.v = await api('vouchers.get', r.id);
-      this.tab.setTitle(this.v.voucher_no);
       await this.init(r.id);
       if (r.status === 'posted' && ['sales', 'sales_return'].includes(this.cat)) this.printDialog();
-    } catch (e) { UI.toast(e.message, 'error'); }
+      return true;
+    } catch (e) { UI.toast(e.message, 'error'); return false; }
+  }
+
+  // First / Previous / Next / Last over documents of this voucher type (by document number)
+  async navigate(where) {
+    if (this.tab.dirty && !confirm('Discard unsaved changes?')) return;
+    const list = (await apiT('vouchers.list', { types: [this.vt.code], from: '2000-01-01' }) || []).slice().sort((a, b) => String(a.voucher_no).localeCompare(String(b.voucher_no), undefined, { numeric: true }));
+    if (!list.length) return UI.toast('No documents yet', 'info');
+    const i = this.v.id ? list.findIndex(r => r.id === this.v.id) : -1;
+    const j = where === 'first' ? 0 : where === 'last' ? list.length - 1 : where === 'next' ? (i < 0 ? list.length - 1 : Math.min(list.length - 1, i + 1)) : (i < 0 ? list.length - 1 : Math.max(0, i - 1));
+    if (list[j].id === this.v.id) return UI.toast(where === 'next' || where === 'last' ? 'This is the last document' : 'This is the first document', 'info');
+    this.tab.dirty = false;
+    await this.init(list[j].id);
   }
 
   async approve() {

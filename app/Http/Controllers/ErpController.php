@@ -22,19 +22,30 @@ use Illuminate\Support\Str;
  */
 class ErpController extends Controller
 {
-    private const PUBLIC = ['app.status', 'db.getConfig', 'db.test', 'db.saveConfig', 'auth.login', 'auth.recoveryQuestion', 'auth.recoverPassword', 'auth.branches'];
+    private const PUBLIC = ['app.status', 'db.getConfig', 'db.test', 'db.saveConfig', 'auth.login', 'auth.recoveryQuestion', 'auth.recoverPassword', 'auth.branches', 'auth.financialYears'];
 
     public function index()
     {
-        try { $installed = (bool) Db::one("SHOW TABLES LIKE 'companies'"); } catch (\Throwable $e) { $installed = false; $err = $e->getMessage(); }
-        if (!$installed) return response()->view('erp-install', ['error' => $err ?? null], 503);
+        try {
+            $installed = (bool) Db::one("SHOW TABLES LIKE 'companies'");
+        } catch (\Throwable $e) {
+            $installed = false;
+            $err = $e->getMessage();
+        }
+        if (! $installed) {
+            return response()->view('erp-install', ['error' => $err ?? null], 503);
+        }
+
         return view('erp');
     }
 
     private function ctx(): array
     {
         $c = Auth::current();
-        if (!$c) throw new AppError('Your session has ended. Please log in again.', 'AUTH');
+        if (! $c) {
+            throw new AppError('Your session has ended. Please log in again.', 'AUTH');
+        }
+
         return $c;
     }
 
@@ -42,7 +53,9 @@ class ErpController extends Controller
     {
         $method = (string) $request->input('method');
         $args = $request->input('args', []);
-        if (!is_array($args)) $args = [];
+        if (! is_array($args)) {
+            $args = [];
+        }
         $a = fn ($i, $d = null) => $args[$i] ?? $d;
         try {
             $ctx = in_array($method, self::PUBLIC, true) ? null : $this->ctx();
@@ -51,6 +64,7 @@ class ErpController extends Controller
                 'db.getConfig' => ['host' => config('database.connections.mysql.host'), 'port' => config('database.connections.mysql.port'), 'user' => config('database.connections.mysql.username'), 'password' => '', 'database' => config('database.connections.mysql.database')],
                 'db.test', 'db.saveConfig' => throw new AppError('On the website the database connection is configured in the .env file on the server.'),
                 'auth.branches' => Db::query('SELECT id, code, name FROM branches WHERE is_active=1 ORDER BY id'),
+                'auth.financialYears' => Db::query('SELECT id, name, start_date, end_date, (CURDATE() BETWEEN start_date AND end_date) AS is_current FROM financial_years ORDER BY start_date DESC'),
                 'auth.login' => Auth::login($a(0, [])),
                 'auth.logout' => Auth::logout(),
                 'auth.session' => Auth::publicSession($ctx),
@@ -120,17 +134,20 @@ class ErpController extends Controller
                 'reports.catalogue' => Reports::catalogue($ctx),
                 'reports.run' => Reports::run($ctx, $a(0), $a(1, []) ?: []),
                 'output.qr' => Output::qr((string) $a(0)),
-                default => throw new AppError('Unknown API method: ' . $method),
+                default => throw new AppError('Unknown API method: '.$method),
             };
+
             return response()->json(['ok' => true, 'result' => $result]);
         } catch (AppError $e) {
             return response()->json(['ok' => false, 'error' => ['message' => $e->getMessage(), 'code' => $e->errCode, 'data' => $e->data]]);
         } catch (\PDOException $e) {
             report($e);
-            $msg = ($e->errorInfo[1] ?? 0) == 1062 ? 'Duplicate entry - the code / number already exists' : 'Database error: ' . $e->getMessage();
+            $msg = ($e->errorInfo[1] ?? 0) == 1062 ? 'Duplicate entry - the code / number already exists' : 'Database error: '.$e->getMessage();
+
             return response()->json(['ok' => false, 'error' => ['message' => $msg, 'code' => 'DB', 'data' => null]]);
         } catch (\Throwable $e) {
             report($e);
+
             return response()->json(['ok' => false, 'error' => ['message' => $e->getMessage(), 'code' => 'ERROR', 'data' => null]]);
         }
     }
@@ -139,24 +156,39 @@ class ErpController extends Controller
     private function uploadDir(): string
     {
         $d = storage_path('app/private/uploads');
-        if (!is_dir($d)) mkdir($d, 0775, true);
+        if (! is_dir($d)) {
+            mkdir($d, 0775, true);
+        }
+
         return $d;
     }
 
     private function allowedFile($path, bool $uploadsOnly = false): string
     {
         $real = $path ? realpath((string) $path) : false;
-        if (!$real || !is_file($real)) throw new AppError('File not found');
-        if (str_starts_with(strtolower($real), strtolower(realpath($this->uploadDir())))) return $real;
-        if (!$uploadsOnly && $this->isRegisteredPicture($real)) return $real;
+        if (! $real || ! is_file($real)) {
+            throw new AppError('File not found');
+        }
+        if (str_starts_with(strtolower($real), strtolower(realpath($this->uploadDir())))) {
+            return $real;
+        }
+        if (! $uploadsOnly && $this->isRegisteredPicture($real)) {
+            return $real;
+        }
         throw new AppError('File is not accessible');
     }
 
     private function isRegisteredPicture(string $real): bool
     {
         $roots = array_filter([Core::setting('picture_drive', ''), Core::setting('attachments_dir', ''), $this->uploadDir()]);
-        foreach ($roots as $r) { $rr = realpath($r); if ($rr && str_starts_with(strtolower($real), strtolower($rr) . DIRECTORY_SEPARATOR)) return true; }
+        foreach ($roots as $r) {
+            $rr = realpath($r);
+            if ($rr && str_starts_with(strtolower($real), strtolower($rr).DIRECTORY_SEPARATOR)) {
+                return true;
+            }
+        }
         $norm = str_replace('/', '\\', $real);
+
         return (bool) Db::one('SELECT 1 FROM products WHERE picture_path IN (?,?) UNION SELECT 1 FROM product_attachments WHERE file_path IN (?,?) UNION SELECT 1 FROM job_cards WHERE picture_path IN (?,?) LIMIT 1',
             [$real, $norm, $real, $norm, $real, $norm]);
     }
@@ -165,7 +197,10 @@ class ErpController extends Controller
     {
         $this->ctx();
         $real = realpath((string) $request->query('path'));
-        if (!$real || !is_file($real) || !preg_match('/\.(jpe?g|png|bmp|gif|webp|pdf)$/i', $real) || !$this->isRegisteredPicture($real)) abort(404);
+        if (! $real || ! is_file($real) || ! preg_match('/\.(jpe?g|png|bmp|gif|webp|pdf)$/i', $real) || ! $this->isRegisteredPicture($real)) {
+            abort(404);
+        }
+
         return response()->file($real, ['Cache-Control' => 'private, max-age=600']);
     }
 
@@ -176,10 +211,13 @@ class ErpController extends Controller
             $request->validate(['file' => 'required|file|max:65536']);
             $f = $request->file('file');
             $ext = strtolower($f->getClientOriginalExtension());
-            if (!in_array($ext, ['jpg', 'jpeg', 'png', 'bmp', 'webp', 'gif', 'pdf', 'xlsx', 'xls', 'csv', 'sql'], true)) throw new AppError('File type not allowed');
-            $name = Str::random(12) . '_' . preg_replace('/[^A-Za-z0-9._-]+/', '_', $f->getClientOriginalName());
+            if (! in_array($ext, ['jpg', 'jpeg', 'png', 'bmp', 'webp', 'gif', 'pdf', 'xlsx', 'xls', 'csv', 'sql'], true)) {
+                throw new AppError('File type not allowed');
+            }
+            $name = Str::random(12).'_'.preg_replace('/[^A-Za-z0-9._-]+/', '_', $f->getClientOriginalName());
             $f->move($this->uploadDir(), $name);
-            return response()->json(['ok' => true, 'result' => $this->uploadDir() . DIRECTORY_SEPARATOR . $name]);
+
+            return response()->json(['ok' => true, 'result' => $this->uploadDir().DIRECTORY_SEPARATOR.$name]);
         } catch (AppError $e) {
             return response()->json(['ok' => false, 'error' => ['message' => $e->getMessage(), 'code' => $e->errCode]]);
         }
@@ -192,14 +230,20 @@ class ErpController extends Controller
         $report = json_decode((string) $request->input('report'), true) ?: [];
         $name = preg_replace('/[^\w\- ]+/', '_', $report['title'] ?? 'report') ?: 'report';
         $tmp = tempnam(sys_get_temp_dir(), 'qj');
-        if ($kind === 'csv') { Output::csv($report, $tmp); return response()->download($tmp, "$name.csv", ['Content-Type' => 'text/csv'])->deleteFileAfterSend(); }
+        if ($kind === 'csv') {
+            Output::csv($report, $tmp);
+
+            return response()->download($tmp, "$name.csv", ['Content-Type' => 'text/csv'])->deleteFileAfterSend();
+        }
         Output::xlsx($report, $tmp);
+
         return response()->download($tmp, "$name.xlsx")->deleteFileAfterSend();
     }
 
     public function backup()
     {
         $file = Admin::backupToFile($this->ctx());
+
         return response()->download($file, basename($file))->deleteFileAfterSend();
     }
 
@@ -207,6 +251,7 @@ class ErpController extends Controller
     {
         $ctx = $this->ctx();
         Core::requirePerm($ctx, 'import.data');
+
         return response()->download(Admin::templateFile($kind), "import-$kind.xlsx")->deleteFileAfterSend();
     }
 }

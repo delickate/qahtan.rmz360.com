@@ -177,12 +177,35 @@ const UI = {
     return wrap;
   },
 
-  // Data grid. opts: { columns:[{key,label,type,width,render,align,total}], rows, onOpen(row), height, filter, selectable, footer, rowClass }
+  /* Data grid (DevExpress-style). opts: { columns:[{key,label,type,width,render,align,total}], rows, onOpen(row), onClick(row,tr), height,
+     selectable, rowClass, totals, empty, filterRow (default true), groupPanel (default true), itemCount (default true) }
+     API on the returned element: setRows, setFilter, selected, rows, view (visible rows in display order), focused, toggleFilterRow, advancedFilter, layoutDialog */
   grid(opts) {
-    const wrap = h('div.grid-wrap', { style: { maxHeight: opts.height || 'calc(100vh - 260px)' } });
-    let rows = opts.rows || [], sortKey = null, sortDir = 1, filter = '';
+    const fill = /%$/.test(String(opts.height || ''));
+    const wrap = h('div.grid-wrap', { style: fill ? { flex: '1', minHeight: '0' } : { maxHeight: opts.height || 'calc(100vh - 300px)' } });
+    const box = h('div.dxgrid', { style: fill ? { height: opts.height, display: 'flex', flexDirection: 'column' } : null });
+    let rows = opts.rows || [], sortKey = null, sortDir = 1, filter = '', focusedRow = null, visible = [];
+    let showFilterRow = opts.filterRow !== false;
+    const colFilters = {}, adv = [], groupBy = [], collapsed = new Set(), hidden = new Set();
     const sel = new Set();
     const isNum = c => ['money', 'num', 'wt'].includes(c.type);
+    const cols = () => opts.columns.filter(c => !hidden.has(c.key));
+    const text = (c, r) => { const v = r[c.key]; if (c.type === 'date') return fmt.date(v); if (c.type === 'bool') return v ? 'yes' : 'no'; return String(v ?? ''); };
+    const groupPanel = h('div.grid-group-panel', null);
+    const countEl = h('div.grid-count');
+    const drawGroupPanel = () => {
+      groupPanel.innerHTML = '';
+      if (!groupBy.length) groupPanel.append('Drag a column header here to group by that column.');
+      groupBy.forEach(k => { const c = opts.columns.find(x => x.key === k); groupPanel.append(h('span.gchip', { title: 'Click to remove grouping', onclick: () => { groupBy.splice(groupBy.indexOf(k), 1); collapsed.clear(); drawGroupPanel(); render(); } }, c ? c.label : k)); });
+    };
+    groupPanel.addEventListener('dragover', e => { e.preventDefault(); groupPanel.classList.add('over'); });
+    groupPanel.addEventListener('dragleave', () => groupPanel.classList.remove('over'));
+    groupPanel.addEventListener('drop', e => { e.preventDefault(); groupPanel.classList.remove('over'); const k = e.dataTransfer.getData('text/qj-col'); if (k && !groupBy.includes(k)) { groupBy.push(k); drawGroupPanel(); render(); } });
+    if (opts.groupPanel !== false) { drawGroupPanel(); box.append(groupPanel); }
+    if (opts.itemCount !== false) box.append(countEl);
+    box.append(wrap);
+    const advOps = { contains: (a, b) => a.toLowerCase().includes(b.toLowerCase()), equals: (a, b) => a.toLowerCase() === b.toLowerCase(), 'starts with': (a, b) => a.toLowerCase().startsWith(b.toLowerCase()),
+      'not contains': (a, b) => !a.toLowerCase().includes(b.toLowerCase()), '>': (a, b) => Number(a) > Number(b), '<': (a, b) => Number(a) < Number(b), '>=': (a, b) => Number(a) >= Number(b), '<=': (a, b) => Number(a) <= Number(b) };
     const cell = (c, r) => {
       if (c.render) return c.render(r);
       const v = r[c.key];
@@ -195,43 +218,119 @@ const UI = {
       if (c.type === 'image') return v ? h('img.thumb', { src: picUrl(v), onerror: e => e.target.remove() }) : '';
       return v ?? '';
     };
-    const render = () => {
+    const filtered = () => {
       let data = rows;
       if (filter) { const q = filter.toLowerCase(); data = data.filter(r => opts.columns.some(c => String(r[c.key] ?? '').toLowerCase().includes(q))); }
+      for (const [k, q] of Object.entries(colFilters)) { if (!q) continue; const c = opts.columns.find(x => x.key === k); data = data.filter(r => r._bold || r._total || text(c, r).toLowerCase().includes(q.toLowerCase())); }
+      for (const a of adv) { const c = opts.columns.find(x => x.key === a.key); if (c && advOps[a.op]) data = data.filter(r => advOps[a.op](text(c, r), a.value)); }
       if (sortKey) { const c = opts.columns.find(x => x.key === sortKey); data = [...data].sort((a, b) => { const x = a[sortKey], y = b[sortKey]; if (isNum(c)) return ((Number(x) || 0) - (Number(y) || 0)) * sortDir; return String(x ?? '').localeCompare(String(y ?? '')) * sortDir; }); }
-      const thead = h('thead', null, h('tr', null, opts.selectable ? h('th', { style: { width: '28px' } }, h('input', { type: 'checkbox', onchange: e => { data.forEach(r => e.target.checked ? sel.add(r) : sel.delete(r)); render(); } })) : null,
-        opts.columns.map(c => h('th', { class: isNum(c) ? 'num' : '', style: c.width ? { minWidth: c.width + 'px' } : null, onclick: () => { if (sortKey === c.key) sortDir = -sortDir; else { sortKey = c.key; sortDir = 1; } render(); } },
-          c.label, sortKey === c.key ? (sortDir > 0 ? ' ▲' : ' ▼') : ''))));
+      if (groupBy.length) data = [...data].sort((a, b) => { for (const k of groupBy) { const d = String(a[k] ?? '').localeCompare(String(b[k] ?? '')); if (d) return d; } return 0; });
+      return data;
+    };
+    const setFocus = (r, tr) => { focusedRow = r; wrap.querySelectorAll('tr.focus').forEach(x => { x.classList.remove('focus'); const i = x.querySelector('td.ind'); if (i) i.textContent = ''; }); if (tr) { tr.classList.add('focus'); const i = tr.querySelector('td.ind'); if (i) i.textContent = '▸'; } };
+    const render = () => {
+      const data = filtered();
+      visible = [];
+      const cs = cols();
+      const span = cs.length + 1 + (opts.selectable ? 1 : 0);
+      const headRow = h('tr', null, h('th.ind'), opts.selectable ? h('th', { style: { width: '24px' } }, h('input', { type: 'checkbox', onchange: e => { data.forEach(r => e.target.checked ? sel.add(r) : sel.delete(r)); render(); } })) : null,
+        cs.map(c => h('th', { class: isNum(c) ? 'num' : '', draggable: opts.groupPanel !== false ? 'true' : null, style: c.width ? { minWidth: c.width + 'px' } : null,
+          ondragstart: e => e.dataTransfer.setData('text/qj-col', c.key),
+          onclick: () => { if (sortKey === c.key) sortDir = -sortDir; else { sortKey = c.key; sortDir = 1; } render(); } },
+        c.label, sortKey === c.key ? (sortDir > 0 ? ' ▲' : ' ▼') : '')));
+      const thead = h('thead', null, headRow);
+      if (showFilterRow) thead.append(h('tr.filter-row', null, h('th.ind'), opts.selectable ? h('th') : null, cs.map(c => {
+        const inp = h('input', { type: 'text', value: colFilters[c.key] || '', title: 'Filter ' + c.label });
+        inp.addEventListener('input', () => { colFilters[c.key] = inp.value; clearTimeout(inp._t); inp._t = setTimeout(() => { const pos = inp.selectionStart; render(); const again = wrap.querySelector(`tr.filter-row input[title="Filter ${CSS.escape(c.label)}"]`); if (again) { again.focus(); again.setSelectionRange(pos, pos); } }, 250); });
+        return h('th', null, h('div.fw', null, inp, h('i', null, 'ᴬᴮᶜ')));
+      })));
       const tbody = h('tbody');
-      data.forEach(r => {
-        const tr = h('tr', { class: [(opts.onOpen ? 'click' : ''), r._bold ? 'bold' : '', r._total ? 'total' : '', sel.has(r) ? 'sel' : '', opts.rowClass ? opts.rowClass(r) : ''].join(' ') },
+      const rowEl = r => {
+        const tr = h('tr', { class: [(opts.onOpen ? 'click' : ''), r._bold ? 'bold' : '', r._total ? 'total' : '', sel.has(r) ? 'sel' : '', r === focusedRow ? 'focus' : '', opts.rowClass ? opts.rowClass(r) : ''].join(' ') },
+          h('td.ind', null, r === focusedRow ? '▸' : ''),
           opts.selectable ? h('td', null, r._bold ? '' : h('input', { type: 'checkbox', checked: sel.has(r), onclick: e => e.stopPropagation(), onchange: e => { e.target.checked ? sel.add(r) : sel.delete(r); tr.classList.toggle('sel', e.target.checked); } })) : null,
-          opts.columns.map(c => { const v = cell(c, r); const neg = isNum(c) && Number(r[c.key]) < 0; return h('td', { class: (isNum(c) || c.align === 'right' ? 'num ' : '') + (neg ? 'neg ' : '') + (c.wrap ? 'wrap' : ''), title: typeof v === 'string' ? v : '' }, v); }));
+          cs.map(c => { const v = cell(c, r); const neg = isNum(c) && Number(r[c.key]) < 0; return h('td', { class: (isNum(c) || c.align === 'right' ? 'num ' : '') + (neg ? 'neg ' : '') + (c.wrap ? 'wrap' : ''), title: typeof v === 'string' ? v : '' }, v); }));
         if (opts.onOpen) tr.addEventListener('dblclick', () => opts.onOpen(r));
-        if (opts.onClick) tr.addEventListener('click', () => opts.onClick(r, tr));
-        tbody.append(tr);
-      });
+        tr.addEventListener('click', () => { setFocus(r, tr); opts.onClick && opts.onClick(r, tr); });
+        visible.push(r);
+        return tr;
+      };
+      if (groupBy.length) {
+        // nested group rows: "Column: value - N Items"
+        const walk = (list, depth, path) => {
+          const k = groupBy[depth];
+          const c = opts.columns.find(x => x.key === k);
+          const buckets = new Map();
+          list.forEach(r => { const v = c ? text(c, r) : String(r[k] ?? ''); if (!buckets.has(v)) buckets.set(v, []); buckets.get(v).push(r); });
+          for (const [v, items] of buckets) {
+            const id = path + '|' + v;
+            const open = !collapsed.has(id);
+            tbody.append(h('tr.grp-row', { onclick: () => { open ? collapsed.add(id) : collapsed.delete(id); render(); } },
+              h('td', { colspan: span, style: { paddingLeft: (6 + depth * 18) + 'px' } }, h('span.tg', null, open ? '−' : '+'), `${c ? c.label : k}: ${v || '(blank)'} - ${items.length} Item${items.length === 1 ? '' : 's'}`)));
+            if (open) { if (depth + 1 < groupBy.length) walk(items, depth + 1, id); else items.forEach(r => tbody.append(rowEl(r))); }
+          }
+        };
+        walk(data, 0, '');
+      } else data.forEach(r => tbody.append(rowEl(r)));
       const parts = [thead, tbody];
-      const totCols = opts.columns.filter(c => c.total || (opts.totals && isNum(c) && c.total !== false));
+      const totCols = cs.filter(c => c.total || (opts.totals && isNum(c) && c.total !== false));
       if (totCols.length && data.length) {
         const plain = data.filter(r => !r._bold && !r._total);
-        parts.push(h('tfoot', null, h('tr', null, opts.selectable ? h('td') : null, opts.columns.map((c, i) => {
+        parts.push(h('tfoot', null, h('tr', null, h('td.ind'), opts.selectable ? h('td') : null, cs.map((c, i) => {
           if (i === 0) return h('td', null, `${plain.length} rows`);
           if (!totCols.includes(c)) return h('td');
           const s = plain.reduce((a, r) => a + (Number(r[c.key]) || 0), 0);
           return h('td.num', null, c.type === 'wt' ? fmt.wt(s) : c.type === 'num' ? fmt.num(r3(s)) : fmt.money(s));
         }))));
       }
+      const plainCount = data.filter(r => !r._bold && !r._total).length;
+      countEl.textContent = 'Item Count : ' + plainCount + (plainCount !== rows.length ? ` (of ${rows.length})` : '');
       wrap.innerHTML = '';
       const table = h('table.grid', null, parts);
       wrap.append(data.length ? table : h('div', null, table, h('div.grid-empty', null, opts.empty || 'No records')));
     };
+    wrap.tabIndex = 0;
+    wrap.addEventListener('keydown', e => {
+      if (e.target.tagName === 'INPUT') return;
+      const i = visible.indexOf(focusedRow);
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        const j = Math.max(0, Math.min(visible.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)));
+        const r = visible[j]; if (!r) return;
+        const trs = [...wrap.querySelectorAll('tbody tr:not(.grp-row)')];
+        setFocus(r, trs[j]); trs[j] && trs[j].scrollIntoView({ block: 'nearest' });
+      } else if (e.key === 'Enter' && focusedRow && opts.onOpen) { e.preventDefault(); opts.onOpen(focusedRow); }
+    });
     render();
-    wrap.setRows = r => { rows = r || []; sel.clear(); render(); };
-    wrap.setFilter = f => { filter = f; render(); };
-    wrap.selected = () => [...sel];
-    wrap.rows = () => rows;
-    return wrap;
+    box.setRows = r => { rows = r || []; sel.clear(); if (!rows.includes(focusedRow)) focusedRow = null; render(); };
+    box.setFilter = f => { filter = f; render(); };
+    // ticked rows; grids without checkboxes report the focused row instead
+    box.selected = () => { const s = [...sel]; return s.length || opts.selectable ? s : (focusedRow ? [focusedRow] : []); };
+    box.rows = () => rows;
+    box.view = () => filtered().filter(r => !r._bold && !r._total);
+    box.focused = () => focusedRow || (sel.size ? [...sel][0] : null);
+    box.toggleFilterRow = () => { showFilterRow = !showFilterRow; if (!showFilterRow) Object.keys(colFilters).forEach(k => delete colFilters[k]); render(); };
+    box.advancedFilter = () => {
+      const list = h('div.col');
+      const addRow = (a = { key: opts.columns[0].key, op: 'contains', value: '' }) => {
+        const c = h('select', null, opts.columns.map(x => h('option', { value: x.key, selected: x.key === a.key }, x.label)));
+        const o = h('select', null, Object.keys(advOps).map(x => h('option', { value: x, selected: x === a.op }, x)));
+        const v = h('input', { type: 'text', value: a.value });
+        const row = h('div.flex', null, c, o, v, h('button.btn.sm', { onclick: () => row.remove() }, '✕'));
+        row.get = () => ({ key: c.value, op: o.value, value: v.value });
+        list.append(row);
+      };
+      (adv.length ? adv : [undefined]).forEach(a => addRow(a));
+      UI.modal({ title: 'Advanced Filter', width: 560, body: h('div.col', null, list, h('div', null, h('button.btn.sm', { onclick: () => addRow() }, '+ Condition'))),
+        buttons: [{ label: 'Clear', onClick: () => { adv.length = 0; render(); } }, { label: 'Cancel' },
+          { label: 'Apply', cls: 'primary', onClick: () => { adv.length = 0; [...list.children].forEach(r => { const g = r.get(); if (g.value !== '') adv.push(g); }); render(); } }] });
+    };
+    box.layoutDialog = () => {
+      const checks = opts.columns.map(c => { const cb = h('input', { type: 'checkbox', checked: !hidden.has(c.key) }); return { c, cb, el: h('label.flex', null, cb, c.label) }; });
+      UI.modal({ title: 'Layout - visible columns', width: 360, body: h('div.col', null, checks.map(x => x.el)),
+        buttons: [{ label: 'Cancel' }, { label: 'Apply', cls: 'primary', onClick: () => { checks.forEach(x => x.cb.checked ? hidden.delete(x.c.key) : hidden.add(x.c.key)); if (!cols().length) hidden.clear(); render(); } }] });
+    };
+    return box;
   },
 
   // Form builder: fields [{name,label,type,options|source,required,readonly,hint,wide,full,default,allowNew}]

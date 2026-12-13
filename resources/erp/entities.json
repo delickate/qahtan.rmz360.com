@@ -164,6 +164,27 @@
    }
   ]
  },
+ "divisions": {
+  "table": "divisions",
+  "pk": "code",
+  "title": "Division",
+  "view": "master.view",
+  "edit": "master.edit",
+  "noDelete": true,
+  "search": ["code", "name"],
+  "order": "sort_order, code",
+  "fields": [
+   {"name": "code", "label": "Code", "required": true, "list": true, "width": 60},
+   {"name": "name", "label": "Division", "required": true, "list": true, "width": 220},
+   {"name": "has_codes", "label": "Stock by Code", "type": "checkbox", "list": true, "default": 1},
+   {"name": "has_picture", "label": "Has Picture", "type": "checkbox", "list": true, "default": 1},
+   {"name": "inventory_account_id", "label": "Inventory A/c", "type": "select", "options": "ref:accounts"},
+   {"name": "sales_account_id", "label": "Sales A/c", "type": "select", "options": "ref:accounts"},
+   {"name": "cogs_account_id", "label": "Cost of Sales A/c", "type": "select", "options": "ref:accounts"},
+   {"name": "cost_centre_id", "label": "Cost Centre", "type": "select", "options": "ref:cost_centres"},
+   {"name": "sort_order", "label": "Sort Order", "type": "number", "list": true}
+  ]
+ },
  "cost_centres": {
   "table": "cost_centres",
   "title": "Cost Centres",
