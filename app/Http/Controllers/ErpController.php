@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Erp\AppError;
+use App\Erp\Approval;
 use App\Erp\Core;
 use App\Erp\Db;
 use App\Erp\Services\Admin;
@@ -59,6 +60,12 @@ class ErpController extends Controller
         $a = fn ($i, $d = null) => $args[$i] ?? $d;
         try {
             $ctx = in_array($method, self::PUBLIC, true) ? null : $this->ctx();
+            Approval::reset();
+            foreach ($args as $arg) {
+                if ($ctx && is_array($arg) && is_array($arg['authorizer'] ?? null) && ! empty($arg['authorizer']['username'])) {
+                    Approval::authenticate($arg['authorizer']);
+                }
+            }
             $result = match ($method) {
                 'app.status' => ['dbReady' => true, 'dbError' => null, 'web' => true, 'session' => Auth::publicSession()],
                 'db.getConfig' => ['host' => config('database.connections.mysql.host'), 'port' => config('database.connections.mysql.port'), 'user' => config('database.connections.mysql.username'), 'password' => '', 'database' => config('database.connections.mysql.database')],
@@ -81,6 +88,8 @@ class ErpController extends Controller
                 'ref.options' => Masters::options($ctx, $a(0)),
                 'roles.permissions' => Masters::rolePermissions($ctx, $a(0)),
                 'roles.savePermissions' => Masters::saveRolePermissions($ctx, $a(0), $a(1, [])),
+                'parties.approveBank' => Masters::approveBankChange($ctx, (int) $a(0)),
+                'parties.rejectBank' => Masters::rejectBankChange($ctx, (int) $a(0), $a(1)),
 
                 'products.meta' => Products::meta($ctx, $a(0)),
                 'products.list' => Products::list($ctx, $a(0, []) ?: []),
@@ -189,8 +198,8 @@ class ErpController extends Controller
         }
         $norm = str_replace('/', '\\', $real);
 
-        return (bool) Db::one('SELECT 1 FROM products WHERE picture_path IN (?,?) UNION SELECT 1 FROM product_attachments WHERE file_path IN (?,?) UNION SELECT 1 FROM job_cards WHERE picture_path IN (?,?) LIMIT 1',
-            [$real, $norm, $real, $norm, $real, $norm]);
+        return (bool) Db::one('SELECT 1 FROM products WHERE picture_path IN (?,?) UNION SELECT 1 FROM product_attachments WHERE file_path IN (?,?) UNION SELECT 1 FROM job_cards WHERE picture_path IN (?,?) UNION SELECT 1 FROM parties WHERE id_copy_path IN (?,?) LIMIT 1',
+            [$real, $norm, $real, $norm, $real, $norm, $real, $norm]);
     }
 
     public function picture(Request $request)

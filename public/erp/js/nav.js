@@ -20,7 +20,7 @@ const Nav = {
         C('companies', 'Company'), C('branches', 'Branch'), F('Financial Year', () => Admin.financialYears(), 'master.view'), C('cost_centres', 'Cost Centre'),
         { sub: 'Accounts / Parties' }, C('customers', 'TRADE DEBTOR'), C('suppliers', 'TRADE CREDITOR'), C('employees', 'STAFF ADVANCES'), C('workers', 'Worker Master'), C('employees', 'Sales Persons'),
         { sub: 'Stock' }, C('metal_types', 'Metal'), P('Rate Type', 'Metal'), C('metal_purities', 'Karat'), F('Division', () => Masters.divisions(), 'master.view'), C('voucher_types', 'Prefix'),
-        P('Design', 'Jewellery'), F('Jewellery', () => Products.list('D'), 'products.view'), F('Loose Stone', () => Products.list('L'), 'products.view'), P('Pearl', 'Color Stone'),
+        P('Design', 'Jewellery'), F('Jewellery', () => Products.list('D'), 'products.view'), F('Loose Stone', () => Products.list('L'), 'products.view'), F('Pearl', () => Products.list('P'), 'products.view'),
         F('Watch', () => Products.list('W'), 'products.view'), F('Color Stone', () => Products.list('C'), 'products.view'), F('Manufactured Items', () => Products.list('M'), 'products.view'),
         P('Consumable'), C('services', 'Service Master'), P('Quality Master', 'General'), C('custom_fields', 'Custom Product Fields'),
         { sub: 'Pricing' }, C('metal_types', 'Daily Rate Master'), C('metal_purities', 'Daily Karat Master'), P('Price List'), P('Price Scheme Master'), P('Additional Amount'),
@@ -60,7 +60,7 @@ const Nav = {
         P('Metal Sales Catalogue', 'Catalogue Viewer'), P('Design List', 'Jewellery'), P('DesigN-Wise Sales  Stock', 'Stock Balance'), P('DesigN-Wise Sales Stock List', 'Stock Balance'),
         F('Code Status Enquiry', () => Products.enquiry(), 'products.view', 'search'), F('Barcode / Tag Printing', () => Products.labels(), 'products.view', 'barcode')] },
       { title: 'Inventory Reports', items: [
-        R('current_stock', 'Stock Balance'), R('stock_valuation', 'Stock Valuation'), R('consignment_stock', 'Consignment Stock'),
+        R('current_stock', 'Stock Balance'), R('stock_valuation', 'Stock Valuation'), R('consignment_stock', 'Consignment Stock'), R('items_out', 'Items Out for Repair / Certification'),
         { sub: 'Metal' }, R('metal_ledger', 'Metal Stock Movement'), P('Metal Transaction Summary', 'Metal Stock Movement'), R('metal_stock', 'Metal Stock Balance'), P('Metal Sales Analysis', 'Sales Analysis'),
         R('metal_stock', 'Metal Stock Analysis'), P('Metal Sales Comparison', 'Sales Analysis'), R('fixing_register', 'Metal Own Stock'), R('fixing_list', 'Fixing Transactions'),
         { sub: 'Diamond' }, R('inventory_ledger', 'Diamond Stock Ledger'), R('stock_movement', 'Diamond Stock Movement'), P('Diamond Transaction Summary', 'Diamond Stock Movement'), R('current_stock', 'Diamond Stock Balance (detail)'),

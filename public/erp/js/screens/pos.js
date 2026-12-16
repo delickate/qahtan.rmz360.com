@@ -79,7 +79,7 @@ const POS = {
         ed.v.voucher_date = fmt.today();
         const p = ed.payload(true);
         try {
-          const r = await withStockConfirm(c => api('vouchers.save', { ...p, confirm_negative: c }));
+          const r = await withStockConfirm((c, authorizer) => api('vouchers.save', { ...p, confirm_negative: c, authorizer }));
           if (!r) return;
           UI.toast(`Sale ${r.voucher_no} completed`, 'ok');
           const v = await api('vouchers.get', r.id);

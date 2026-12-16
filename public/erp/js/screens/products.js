@@ -1,5 +1,5 @@
 /* Product catalogue: division masters, viewer, enquiry, labels, stock verification */
-const DIV_NAMES = { D: 'Jewellery', M: 'Manufactured Jewellery', W: 'Watches', C: 'Color Stones', L: 'Diamonds / Loose Stones' };
+const DIV_NAMES = { D: 'Jewellery', M: 'Manufactured Jewellery', W: 'Watches', C: 'Color Stones', L: 'Diamonds / Loose Stones', P: 'Pearls' };
 const STATUSES = ['', 'draft', 'available', 'reserved', 'sold', 'consignment', 'in_manufacturing', 'in_transit', 'returned', 'damaged', 'dismantled', 'consumed'];
 
 const Products = {

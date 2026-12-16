@@ -92,7 +92,8 @@
       else if (taxCat.kind === 'rcm' || taxCat.kind === 'import_rcm') {
         // Making charges attract standard VAT even where RCM applies (configurable)
         if (opts.rcmMakingStandard && l.making_amount > 0 && taxCat.kind === 'rcm') {
-          const makingTaxable = r2(l.making_amount * (l.amount ? l.taxable / l.amount : 1));
+          // with discounts on making charges only (Q37) the whole discount comes off the making charge
+          const makingTaxable = opts.discountOnMakingOnly ? r2(Math.max(0, l.making_amount - l.discount)) : r2(l.making_amount * (l.amount ? l.taxable / l.amount : 1));
           l.vat_amount = r2(makingTaxable * stdRate / 100);
           l.rcm_amount = r2((l.taxable - makingTaxable) * (l.vat_rate || stdRate) / 100);
         } else {

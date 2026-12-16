@@ -352,6 +352,13 @@ const UI = {
       } else if (f.type === 'checkbox') {
         c = h('input', { type: 'checkbox', checked: v === true || Number(v) === 1, disabled: ro, onchange: () => onChange && onChange(f.name, c.checked) });
         Object.defineProperty(c, 'val', { get: () => c.checked ? 1 : 0 });
+      } else if (f.type === 'file') {
+        // uploaded document (e.g. a customer's ID copy): the value is the stored file path
+        const path = h('input', { type: 'text', value: v, readonly: true, placeholder: 'No file' });
+        const view = h('button.btn.sm', { type: 'button', onclick: () => path.value && window.open(picUrl(path.value), '_blank') }, 'View');
+        const pick = h('button.btn.sm', { type: 'button', disabled: ro, onclick: async () => { const file = await api('dialog.openFile', [{ name: 'Documents', extensions: ['jpg', 'jpeg', 'png', 'pdf', 'webp'] }]); if (file) { path.value = file; onChange && onChange(f.name, file); } } }, 'Upload…');
+        c = h('div.flex', null, path, pick, view);
+        Object.defineProperty(c, 'value', { get: () => path.value, set: x => { path.value = x || ''; } });
       } else if (f.type === 'textarea') {
         c = h('textarea', { value: v, readonly: ro, rows: 2, oninput: () => onChange && onChange(f.name, c.value) });
       } else {
@@ -378,15 +385,43 @@ const UI = {
   badge(v) { return h('span.badge.' + v, null, fmt.label(v)); }
 };
 
-// Handle NEGATIVE_STOCK confirm loop for any API call that accepts {confirm_negative}
+// Handles the stock warning popup and on-the-spot manager approval for any API call that accepts
+// {confirm_negative, authorizer}: fn(confirm, authorizer) is retried after each answer.
 async function withStockConfirm(fn) {
-  try { return await fn(false); }
-  catch (e) {
-    if (e.code === 'NEGATIVE_STOCK') {
-      const ok = await UI.confirm('Stock warning:\n\n• ' + (e.data || []).join('\n• ') + '\n\nDo you want to continue and save anyway?', { title: '⚠ Negative / unavailable stock', ok: 'Continue & Save', cls: 'danger' });
-      if (!ok) return undefined;
-      return fn(true);
+  let confirm = false, authorizer = null;
+  for (let attempt = 0; attempt < 8; attempt++) {
+    try { return await fn(confirm, authorizer); }
+    catch (e) {
+      if (e.code === 'NEGATIVE_STOCK' && !confirm) {
+        const ok = await UI.confirm('Stock warning:\n\n• ' + (e.data || []).join('\n• ') + '\n\nDo you want to continue and save anyway?', { title: '⚠ Negative / unavailable stock', ok: 'Continue & Save', cls: 'danger' });
+        if (!ok) return undefined;
+        confirm = true; continue;
+      }
+      if (e.code === 'APPROVAL_REQUIRED') {
+        authorizer = await managerApproval(e);
+        if (!authorizer) return undefined;
+        continue;
+      }
+      throw e;
     }
-    throw e;
   }
+}
+
+// Manager approval at the counter: the manager types their username and approval PIN (Q116)
+function managerApproval(e) {
+  return new Promise(res => {
+    let done = false;
+    const user = UI.input({ autocomplete: 'off', placeholder: 'Manager username' });
+    const pin = h('input', { type: 'password', autocomplete: 'new-password', placeholder: 'Approval PIN' });
+    const d = e.data || {};
+    const finish = v => { if (!done) { done = true; res(v); } };
+    const ok = () => { if (!user.value.trim() || !pin.value) { UI.toast('Enter the manager username and PIN', 'warn'); return false; } finish({ username: user.value.trim(), pin: pin.value }); };
+    const m = UI.modal({ title: '🔒 Manager approval required', width: 480, onClose: () => finish(null),
+      body: h('div.col', null, h('div', { style: { whiteSpace: 'pre-wrap' } }, d.message || e.message),
+        (d.details || []).length ? h('ul', null, d.details.map(x => h('li', null, x))) : null,
+        UI.field('Approved by', user), UI.field('PIN', pin)),
+      buttons: [{ label: 'Cancel', onClick: () => finish(null) }, { label: 'Approve', cls: 'primary', onClick: ok }] });
+    pin.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); if (ok() !== false) m.close(); } });
+    setTimeout(() => user.focus(), 30);
+  });
 }

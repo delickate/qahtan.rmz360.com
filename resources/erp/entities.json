@@ -49,6 +49,11 @@
     "label": "Country"
    },
    {
+    "name": "emirate",
+    "label": "Emirate / City (VAT return)",
+    "list": true
+   },
+   {
     "name": "cash_account_id",
     "label": "Cash Account",
     "type": "select",
@@ -472,6 +477,42 @@
     "label": "Nationality"
    },
    {
+    "name": "id_expiry",
+    "label": "ID Expiry",
+    "type": "date"
+   },
+   {
+    "name": "id_copy_path",
+    "label": "ID Copy (scan / photo)",
+    "type": "file",
+    "wide": true
+   },
+   {
+    "name": "risk_rating",
+    "label": "AML Risk Rating",
+    "type": "select",
+    "options": [{"value": "low", "label": "Low"}, {"value": "medium", "label": "Medium"}, {"value": "high", "label": "High"}]
+   },
+   {
+    "name": "ring_size",
+    "label": "Ring Size"
+   },
+   {
+    "name": "birthday",
+    "label": "Birthday",
+    "type": "date"
+   },
+   {
+    "name": "anniversary",
+    "label": "Anniversary",
+    "type": "date"
+   },
+   {
+    "name": "marketing_consent",
+    "label": "Agrees to offers & greetings",
+    "type": "checkbox"
+   },
+   {
     "name": "remarks",
     "label": "Remarks",
     "type": "textarea"
@@ -618,6 +659,23 @@
    {
     "name": "nationality",
     "label": "Nationality"
+   },
+   {
+    "name": "bank_name",
+    "label": "Bank Name",
+    "hint": "Changes need a second person's approval"
+   },
+   {
+    "name": "bank_account_no",
+    "label": "Bank Account No"
+   },
+   {
+    "name": "bank_iban",
+    "label": "IBAN"
+   },
+   {
+    "name": "bank_swift",
+    "label": "SWIFT / BIC"
    },
    {
     "name": "remarks",
@@ -772,6 +830,23 @@
    {
     "name": "nationality",
     "label": "Nationality"
+   },
+   {
+    "name": "bank_name",
+    "label": "Bank Name",
+    "hint": "Changes need a second person's approval"
+   },
+   {
+    "name": "bank_account_no",
+    "label": "Bank Account No"
+   },
+   {
+    "name": "bank_iban",
+    "label": "IBAN"
+   },
+   {
+    "name": "bank_swift",
+    "label": "SWIFT / BIC"
    },
    {
     "name": "remarks",
@@ -1040,6 +1115,19 @@
     "list": true
    },
    {
+    "name": "kind",
+    "label": "Type",
+    "type": "select",
+    "list": true,
+    "options": [{"value": "store", "label": "In the shop (showcase, counter, safe, tray)"}, {"value": "external", "label": "Out (repair, polishing, certification)"}]
+   },
+   {
+    "name": "responsible_user_id",
+    "label": "Responsible Person",
+    "type": "select",
+    "options": "ref:users"
+   },
+   {
     "name": "is_active",
     "label": "Active",
     "type": "checkbox",
@@ -1286,6 +1374,13 @@
     "options": "ref:accounts"
    },
    {
+    "name": "commission_pct",
+    "label": "Card Commission %",
+    "type": "number",
+    "list": true,
+    "hint": "Can be changed on each receipt"
+   },
+   {
     "name": "sort_order",
     "label": "Sort",
     "type": "number"
@@ -1417,7 +1512,7 @@
     "name": "divisions",
     "label": "Divisions",
     "list": true,
-    "hint": "D,M,W,C,L,X,A (A = object of art) or any"
+    "hint": "D,M,W,C,L,P,X,A (A = object of art) or any"
    },
    {
     "name": "metal_forms",
@@ -1765,6 +1860,12 @@
    {
     "name": "new_password",
     "label": "Password (leave blank to keep)",
+    "type": "password",
+    "virtual": true
+   },
+   {
+    "name": "new_pin",
+    "label": "Approval PIN, 4 to 8 digits (leave blank to keep)",
     "type": "password",
     "virtual": true
    },

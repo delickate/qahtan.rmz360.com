@@ -26,6 +26,9 @@ class Permissions
         ['approve.vouchers', 'Approvals', 'Approve vouchers (above limit / approval required)'], ['reports.sales', 'Reports', 'Sales reports'], ['reports.purchase', 'Reports', 'Purchase reports'],
         ['reports.inventory', 'Reports', 'Inventory reports'], ['reports.financial', 'Reports', 'Financial reports'], ['reports.vat', 'Reports', 'VAT reports'],
         ['reports.manufacturing', 'Reports', 'Manufacturing reports'], ['hr.view', 'HR', 'View employees'], ['hr.edit', 'HR', 'Edit employees'],
+        ['cost.view', 'Catalogue', 'See cost prices of products'], ['reports.profit', 'Reports', 'See cost and profit figures in reports'],
+        ['vouchers.backdate', 'Approvals', 'Post backdated entries'], ['parties.approve_bank', 'Approvals', 'Approve changes to supplier bank details'],
+        ['kyc.override', 'Approvals', 'Allow sales when customer identity checks (KYC) are incomplete'], ['sales.below_cost', 'Approvals', 'Allow selling below cost'],
     ];
 
     public const CATEGORY_PERM = [

@@ -56,6 +56,7 @@ return new class extends Migration
             $table->decimal('tag_price', 18, 2)->nullable()->default('0.00');
             $table->integer('branch_id')->nullable();
             $table->integer('location_id')->nullable();
+            $table->date('expected_return_date')->nullable();
             $table->string('picture_path', 255)->nullable();
             $table->string('barcode', 60)->nullable();
             $table->text('remarks')->nullable();

@@ -30,6 +30,7 @@ return new class extends Migration
             $table->string('email', 120)->nullable();
             $table->string('trn', 30)->nullable();
             $table->string('country', 40)->nullable()->default('UAE');
+            $table->string('emirate', 40)->nullable();
             $table->integer('cash_account_id')->nullable();
             $table->boolean('is_active')->nullable()->default(true);
             $table->timestamp('created_at')->nullable()->useCurrent();

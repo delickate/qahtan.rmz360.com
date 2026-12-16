@@ -151,6 +151,7 @@ class VoucherEditor {
     const reg = this.party ? !!Number(this.party.vat_registered) : false;
     let tot = { gross: 0, disc: 0, taxable: 0, vat: 0, rcm: 0, charges: 0, net: 0, dr: 0, cr: 0 };
     const stdRate = Number((App.settings || {}).std_vat_rate || 5), rcmMaking = (App.settings || {}).rcm_making_standard !== '0';
+    const makingOnly = (App.settings || {}).discount_on_making_only === '1';
     for (const l of this.lines) {
       if (l.line_kind === 'charge') { l.amount = r2(l.entry_amount); l.total = l.amount; tot.charges += l.amount; continue; }
       if (l.line_kind === 'account') {
@@ -168,7 +169,7 @@ class VoucherEditor {
         }
       }
       const input = { ...l, metal_amount: l.rate_basis === 'lump' ? Number(l.entry_amount) || 0 : undefined, making_amount: 0 };
-      const c = TaxEngine.computeLine(input, cat, { stdRate, rcmMakingStandard: rcmMaking });
+      const c = TaxEngine.computeLine(input, cat, { stdRate, rcmMakingStandard: rcmMaking, discountOnMakingOnly: makingOnly });
       if (!cat) { c.tax_code = null; c.vat_amount = 0; c.rcm_amount = 0; c.total = c.taxable; }
       Object.assign(l, { pure_wt: c.pure_wt, metal_amount: c.metal_amount, making_amount: c.making_amount, amount: c.amount, taxable: c.taxable, tax_code: c.tax_code, tax_kind: c.tax_kind, vat_rate: c.vat_rate, vat_amount: c.vat_amount, rcm_amount: c.rcm_amount, total: c.total });
       tot.gross += c.amount; tot.disc += c.discount; tot.taxable += c.taxable; tot.vat += c.vat_amount; tot.rcm += c.rcm_amount; tot.net += c.total;
@@ -301,7 +302,7 @@ class VoucherEditor {
     const X = v.extra;
     const ex = (label, key, wide) => { const i = h('input', { value: X[key] || '', readonly: ro, oninput: e => { X[key] = e.target.value; if (key === 'export_evidence') this.renderBanner(); } }); return h('label.field' + (wide ? '.span2' : ''), null, label, i); };
     if (['EXS', 'EXR'].includes(this.vt.code)) f.push(ex('Shipping details (AWB / carrier)', 'shipping', true), ex('Export evidence', 'export_evidence', true), ex('Customs / exit document', 'customs_doc', true));
-    if (['IMP', 'IMR'].includes(this.vt.code)) f.push(ex('Customs declaration no', 'customs_declaration', true), ex('Bill of entry / AWB', 'bill_of_entry', true));
+    if (['IMP', 'IMR', 'PUR', 'OSP'].includes(this.vt.code)) f.push(ex('Customs declaration no', 'customs_declaration', true), ex('Bill of entry / AWB', 'bill_of_entry', true), ex('Country of origin', 'origin_country'), ex('Customs declaration date', 'customs_date'));
     if (this.cat === 'metal_receipt') {
       const s = h('select', { disabled: ro, onchange: e => { X.purpose = e.target.value; } }, ['from customer', 'from supplier', 'for manufacturing', 'against exchange', 'for repair', 'on consignment', 'other'].map(o => h('option', { selected: X.purpose === o }, o)));
       if (!X.purpose) X.purpose = 'from customer';
@@ -484,7 +485,7 @@ class VoucherEditor {
       purchase_return: ['available'], consignment_in: ['draft'], consignment_in_return: ['available'], opening_stock: ['draft'], sales_return: ['sold'], consignment_return: ['consignment'], adjustment: null };
     const st = statusFor[this.cat];
     const search = UI.input({ type: 'search', placeholder: 'Code, description, certificate, serial…' });
-    const div = h('select', null, h('option', { value: '' }, 'All divisions'), ['D', 'M', 'W', 'C', 'L'].map(d => h('option', { value: d }, d)));
+    const div = h('select', null, h('option', { value: '' }, 'All divisions'), Object.entries(DIV_NAMES).map(([d, n]) => h('option', { value: d }, d + ' - ' + n)));
     const grid = UI.grid({ selectable: true, height: '55vh', columns: [{ key: 'picture_path', label: '', type: 'image' }, { key: 'code', label: 'Code' }, { key: 'division_code', label: 'Div' }, { key: 'description', label: 'Description', width: 240 },
       { key: 'status', label: 'Status', type: 'badge' }, { key: 'branch_code', label: 'Branch' }, { key: 'gross_wt', label: 'Gross', type: 'wt' }, { key: 'carat_wt', label: 'Carat', type: 'wt' }, { key: 'certificate_no', label: 'Cert' },
       { key: 'tag_price', label: 'Tag Price', type: 'money' }, { key: 'cost', label: 'Cost', type: 'money' }], rows: [] });
@@ -519,7 +520,7 @@ class VoucherEditor {
   async createCode(code, line) {
     const div = await new Promise(res => {
       let done = false;
-      UI.modal({ title: 'New product code - choose division', width: 420, onClose: () => !done && res(null), body: h('div.col', null, ['D Jewellery', 'W Watches', 'L Diamonds / Loose stones', 'C Color stones', 'M Manufactured'].map(d => h('button.btn', { onclick: e => { done = true; res(d[0]); e.target.closest('.modal-back').remove(); } }, d))), buttons: [{ label: 'Cancel' }] });
+      UI.modal({ title: 'New product code - choose division', width: 420, onClose: () => !done && res(null), body: h('div.col', null, ['D Jewellery', 'W Watches', 'L Diamonds / Loose stones', 'C Color stones', 'P Pearls', 'M Manufactured'].map(d => h('button.btn', { onclick: e => { done = true; res(d[0]); e.target.closest('.modal-back').remove(); } }, d))), buttons: [{ label: 'Cancel' }] });
     });
     if (!div) return;
     Products.form(div, null, { code, modal: true, onSaved: async (saved) => {
@@ -617,7 +618,7 @@ class VoucherEditor {
     wrap.append(h('div.section-t', null, title + ' (multi-currency, cash / bank / card / cheque / PDC)', this.ro ? null : h('span', { style: { marginLeft: 'auto', display: 'flex', gap: '4px' } },
       this.methods.map(m => h('button.btn.sm', { onclick: () => { const due = r2((this.tot.base || 0) - (this.tot.paid || 0)); this.payments.push({ method_id: m.value, amount: ['receipt', 'payment'].includes(this.cat) && this.lines.length === 0 ? '' : Math.max(0, r2(due / (Number(this.v.exchange_rate) || 1))), currency: this.v.currency, exchange_rate: this.v.exchange_rate, cheque_date: m.kind === 'pdc' ? '' : null }); this.renderPaymentsInto(); } }, '+ ' + m.label)))));
     this.payBody = h('tbody');
-    wrap.append(h('table.lines', null, h('thead', null, h('tr', null, ['Method', 'Amount', 'Currency', 'Rate', 'Bank / Account', 'Cheque No', 'Cheque Date', 'Drawn on / Ref', ''].map(x => h('th', null, x)))), this.payBody));
+    wrap.append(h('table.lines', null, h('thead', null, h('tr', null, ['Method', 'Amount', 'Currency', 'Rate', 'Bank / Account', 'Cheque No / Approval', 'Cheque Date', 'Drawn on / Ref', 'Card Commission', ''].map(x => h('th', null, x)))), this.payBody));
     this.renderPaymentsInto();
     return wrap;
   }
@@ -626,7 +627,7 @@ class VoucherEditor {
     if (!this.payBody) return;
     const ro = this.ro;
     this.payBody.innerHTML = '';
-    if (!this.payments.length) this.payBody.append(h('tr', null, h('td', { colspan: 9, class: 'center muted', style: { padding: '8px' } }, ['sales', 'purchase'].includes(this.cat) ? 'No payment - full amount on credit to the party account' : 'Add a payment method')));
+    if (!this.payments.length) this.payBody.append(h('tr', null, h('td', { colspan: 10, class: 'center muted', style: { padding: '8px' } }, ['sales', 'purchase'].includes(this.cat) ? 'No payment - full amount on credit to the party account' : 'Add a payment method')));
     this.payments.forEach((p, i) => {
       const m = this.methods.find(x => String(x.value) === String(p.method_id)) || {};
       const ch = ['cheque', 'pdc'].includes(m.kind);
@@ -638,6 +639,8 @@ class VoucherEditor {
         h('td', null, ch || m.kind === 'card' ? h('input', { value: p.cheque_no || '', readonly: ro, placeholder: m.kind === 'card' ? 'Approval code' : '', oninput: e => { p.cheque_no = e.target.value; } }) : ''),
         h('td', null, ch ? h('input', { type: 'date', value: String(p.cheque_date || '').slice(0, 10), readonly: ro, onchange: e => { p.cheque_date = e.target.value; } }) : ''),
         h('td', null, h('input', { value: p.bank_name || p.reference || '', readonly: ro, oninput: e => { if (ch) p.bank_name = e.target.value; else p.reference = e.target.value; } })),
+        h('td', { style: { width: '110px' } }, m.kind === 'card' ? h('input', { type: 'number', step: 'any', readonly: ro, title: 'Calculated from the card rate - type a different amount if this card has another rate',
+          value: p.commission ?? r2((Number(p.amount) || 0) * (Number(p.exchange_rate) || 1) * (Number(m.commission_pct) || 0) / 100), oninput: e => { p.commission = e.target.value === '' ? null : Number(e.target.value); } }) : ''),
         h('td.del', null, ro ? '' : h('button.del-btn', { onclick: () => { this.payments.splice(i, 1); this.renderPaymentsInto(); this.refreshTotals(true); } }, '✕'))));
     });
     this.refreshTotals(true);
@@ -730,7 +733,7 @@ class VoucherEditor {
     const p = this.payload(post);
     if (post && !await UI.confirm(`Post ${this.vt.name}? Posted documents update stock and accounts and cannot be edited (only cancelled / returned).`, { ok: 'Post' })) return false;
     try {
-      const r = await withStockConfirm(async (confirm) => api('vouchers.save', { ...p, confirm_negative: confirm }));
+      const r = await withStockConfirm(async (confirm, authorizer) => api('vouchers.save', { ...p, confirm_negative: confirm, authorizer }));
       if (!r) return false;
       this.tab.dirty = false;
       UI.toast(r.message || `${r.voucher_no} ${r.status === 'posted' ? 'posted' : 'saved as draft'}`, r.message ? 'warn' : 'ok');
@@ -753,7 +756,7 @@ class VoucherEditor {
   }
 
   async approve() {
-    try { const r = await withStockConfirm(c => api('vouchers.approve', this.v.id, { confirm_negative: c })); if (r) { UI.toast('Approved and posted', 'ok'); await this.init(this.v.id); } } catch (e) { UI.toast(e.message, 'error'); }
+    try { const r = await withStockConfirm((c, authorizer) => api('vouchers.approve', this.v.id, { confirm_negative: c, authorizer })); if (r) { UI.toast('Approved and posted', 'ok'); await this.init(this.v.id); } } catch (e) { UI.toast(e.message, 'error'); }
   }
   async reject() { const r = await UI.prompt('Reject', 'Reason'); if (r && await apiT('vouchers.reject', this.v.id, r) !== undefined) { UI.toast('Rejected', 'ok'); await this.init(this.v.id); } }
   async receive() { if (!await UI.confirm('Confirm receipt of all items in this transfer at ' + App.session.branch.name + '?')) return; const r = await apiT('vouchers.receiveTransfer', this.v.id); if (r) { UI.toast('Received - ' + r.voucher_no, 'ok'); await this.init(this.v.id); } }

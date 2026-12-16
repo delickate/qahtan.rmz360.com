@@ -26,6 +26,7 @@ return new class extends Migration
             $table->string('name', 60);
             $table->enum('kind', ['cash', 'bank', 'card', 'cheque', 'pdc', 'other', 'metal']);
             $table->integer('account_id')->nullable();
+            $table->decimal('commission_pct', 6, 3)->nullable()->default('0.000');
             $table->boolean('is_active')->nullable()->default(true);
             $table->integer('sort_order')->nullable()->default(0);
 

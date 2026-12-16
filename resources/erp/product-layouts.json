@@ -177,6 +177,11 @@
       "options": "ref:locations"
      },
      {
+      "name": "expected_return_date",
+      "label": "Expected Back (if out for repair / certification)",
+      "type": "date"
+     },
+     {
       "name": "barcode",
       "label": "Barcode (blank = code)"
      },
@@ -346,6 +351,11 @@
       "label": "Location",
       "type": "select",
       "options": "ref:locations"
+     },
+     {
+      "name": "expected_return_date",
+      "label": "Expected Back (if out for repair / certification)",
+      "type": "date"
      },
      {
       "name": "barcode",
@@ -587,6 +597,11 @@
       "options": "ref:locations"
      },
      {
+      "name": "expected_return_date",
+      "label": "Expected Back (if out for repair / certification)",
+      "type": "date"
+     },
+     {
       "name": "barcode",
       "label": "Barcode (blank = code)"
      },
@@ -796,6 +811,11 @@
       "label": "Location",
       "type": "select",
       "options": "ref:locations"
+     },
+     {
+      "name": "expected_return_date",
+      "label": "Expected Back (if out for repair / certification)",
+      "type": "date"
      },
      {
       "name": "barcode",
@@ -1081,6 +1101,227 @@
       "label": "Location",
       "type": "select",
       "options": "ref:locations"
+     },
+     {
+      "name": "expected_return_date",
+      "label": "Expected Back (if out for repair / certification)",
+      "type": "date"
+     },
+     {
+      "name": "barcode",
+      "label": "Barcode (blank = code)"
+     },
+     {
+      "name": "remarks",
+      "label": "Remarks",
+      "type": "textarea",
+      "wide": true
+     }
+    ]
+   ]
+  ]
+ },
+ "P": {
+  "title": "Pearl Master",
+  "sections": [
+   [
+    "General",
+    [
+     {
+      "name": "code",
+      "label": "Product Code",
+      "required": true
+     },
+     {
+      "name": "description",
+      "label": "Description",
+      "wide": true
+     },
+     {
+      "name": "cost_centre_id",
+      "label": "Cost Centre",
+      "type": "select",
+      "options": "ref:cost_centres"
+     },
+     {
+      "name": "category",
+      "label": "Category",
+      "type": "select",
+      "options": "lookup:category",
+      "allowNew": true
+     },
+     {
+      "name": "pearl_type",
+      "label": "Pearl Type",
+      "type": "select",
+      "options": "lookup:pearl_type",
+      "attr": true,
+      "allowNew": true
+     },
+     {
+      "name": "color",
+      "label": "Color",
+      "type": "select",
+      "options": "lookup:color",
+      "attr": true,
+      "allowNew": true
+     },
+     {
+      "name": "shape",
+      "label": "Shape",
+      "type": "select",
+      "options": "lookup:shape",
+      "attr": true,
+      "allowNew": true
+     },
+     {
+      "name": "origin_country",
+      "label": "Origin",
+      "type": "text",
+      "attr": true,
+      "allowNew": false
+     },
+     {
+      "name": "treatment",
+      "label": "Treatment / Lustre",
+      "type": "text",
+      "attr": true,
+      "allowNew": false
+     }
+    ]
+   ],
+   [
+    "Certificate & Measurements",
+    [
+     {
+      "name": "size",
+      "label": "Size",
+      "type": "text",
+      "attr": true,
+      "allowNew": false
+     },
+     {
+      "name": "comments",
+      "label": "Comments",
+      "type": "textarea",
+      "attr": true,
+      "allowNew": false
+     },
+     {
+      "name": "laboratory",
+      "label": "Laboratory",
+      "type": "select",
+      "options": "lookup:laboratory",
+      "allowNew": true
+     },
+     {
+      "name": "certificate_no",
+      "label": "Certificate Number"
+     },
+     {
+      "name": "certificate_date",
+      "label": "Certificate Date",
+      "type": "date"
+     },
+     {
+      "name": "measure_length",
+      "label": "Measurement Length (mm)",
+      "type": "number",
+      "attr": true,
+      "allowNew": false
+     },
+     {
+      "name": "measure_width",
+      "label": "Measurement Width (mm)",
+      "type": "number",
+      "attr": true,
+      "allowNew": false
+     },
+     {
+      "name": "measure_depth",
+      "label": "Measurement Depth (mm)",
+      "type": "number",
+      "attr": true,
+      "allowNew": false
+     },
+     {
+      "name": "carat_wt",
+      "label": "Carat Weight",
+      "type": "number",
+      "dec": 3
+     },
+     {
+      "name": "pcs",
+      "label": "Pieces",
+      "type": "number",
+      "dec": 0
+     }
+    ]
+   ],
+   [
+    "Purchase, Pricing & Location",
+    [
+     {
+      "name": "purchase_date",
+      "label": "Purchase Date",
+      "type": "date",
+      "stockLocked": true
+     },
+     {
+      "name": "supplier_id",
+      "label": "Supplier",
+      "type": "select",
+      "options": "ref:suppliers",
+      "stockLocked": true
+     },
+     {
+      "name": "purchase_invoice_no",
+      "label": "Purchase Invoice No",
+      "stockLocked": true
+     },
+     {
+      "name": "cost",
+      "label": "Cost (AED)",
+      "type": "number",
+      "stockLocked": true
+     },
+     {
+      "name": "tag_description",
+      "label": "Tag Description",
+      "wide": true
+     },
+     {
+      "name": "tag_amount",
+      "label": "Tag Amount",
+      "type": "number"
+     },
+     {
+      "name": "selling_amount",
+      "label": "Selling Amount",
+      "type": "number"
+     },
+     {
+      "name": "tag_price",
+      "label": "Tag Price",
+      "type": "number"
+     },
+     {
+      "name": "branch_id",
+      "label": "Branch",
+      "type": "select",
+      "options": "ref:branches",
+      "stockLocked": true
+     },
+     {
+      "name": "location_id",
+      "label": "Location",
+      "type": "select",
+      "options": "ref:locations"
+     },
+     {
+      "name": "expected_return_date",
+      "label": "Expected Back (if out for repair / certification)",
+      "type": "date"
      },
      {
       "name": "barcode",

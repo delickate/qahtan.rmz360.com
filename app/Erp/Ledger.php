@@ -8,26 +8,35 @@ class Ledger
     public static function productState(int $productId): array
     {
         $p = Db::one('SELECT * FROM products WHERE id=? FOR UPDATE', [$productId]);
-        if (!$p) throw new AppError('Product not found', 'NOT_FOUND');
+        if (! $p) {
+            throw new AppError('Product not found', 'NOT_FOUND');
+        }
         $b = Db::one('SELECT COALESCE(SUM(direction*pcs),0) pcs, COALESCE(SUM(direction*carat),0) carat, COALESCE(SUM(direction*weight),0) weight, COALESCE(SUM(direction*cost),0) cost
             FROM stock_movements WHERE product_id=? AND reversed=0', [$productId]);
         $p['bal'] = ['pcs' => Core::r3($b['pcs']), 'carat' => Core::r3($b['carat']), 'weight' => Core::r3($b['weight']), 'cost' => Core::r2($b['cost'])];
+
         return $p;
     }
 
     public static function metalAvgCost($metalTypeId, $branchId, string $date): float
     {
         $r = Db::one('SELECT COALESCE(SUM(direction*pure_wt),0) w, COALESCE(SUM(direction*value),0) v FROM metal_movements WHERE metal_type_id=? AND branch_id=? AND move_date<=? AND reversed=0', [$metalTypeId, $branchId, $date]);
-        if ($r['w'] > 0.001 && $r['v'] > 0) return $r['v'] / $r['w'];
+        if ($r['w'] > 0.001 && $r['v'] > 0) {
+            return $r['v'] / $r['w'];
+        }
         $a = Db::one('SELECT COALESCE(SUM(direction*pure_wt),0) w, COALESCE(SUM(direction*value),0) v FROM metal_movements WHERE metal_type_id=? AND reversed=0', [$metalTypeId]);
-        if ($a['w'] > 0.001 && $a['v'] > 0) return $a['v'] / $a['w'];
+        if ($a['w'] > 0.001 && $a['v'] > 0) {
+            return $a['v'] / $a['w'];
+        }
+
         return (float) (Db::val('SELECT current_rate FROM metal_types WHERE id=?', [$metalTypeId]) ?? 0);
     }
 
     public static function metalBalance($metalTypeId, $purityId, $branchId): array
     {
-        $sql = 'SELECT COALESCE(SUM(direction*gross_wt),0) g, COALESCE(SUM(direction*pure_wt),0) p FROM metal_movements WHERE metal_type_id=? AND branch_id=? AND reversed=0' . ($purityId ? ' AND purity_id=?' : '');
+        $sql = 'SELECT COALESCE(SUM(direction*gross_wt),0) g, COALESCE(SUM(direction*pure_wt),0) p FROM metal_movements WHERE metal_type_id=? AND branch_id=? AND reversed=0'.($purityId ? ' AND purity_id=?' : '');
         $r = Db::one($sql, $purityId ? [$metalTypeId, $branchId, $purityId] : [$metalTypeId, $branchId]);
+
         return ['gross' => Core::r3($r['g']), 'pure' => Core::r3($r['p'])];
     }
 
@@ -43,12 +52,24 @@ class Ledger
         ]);
     }
 
+    /**
+     * Negative / unavailable stock (questionnaire Q10): with the 'block' or 'authorize' policy the document
+     * is posted only by a user allowed to authorise it, or with a manager's on-the-spot approval.
+     */
     public static function enforceWarnings(array $ctx, array $warnings, $confirmed): void
     {
-        if (!$warnings) return;
+        if (! $warnings) {
+            return;
+        }
         $policy = Core::setting('negative_stock', 'warn');
-        if ($policy === 'block' && !Core::hasPerm($ctx, 'inventory.negative')) throw new AppError("Stock not available:\n" . implode("\n", $warnings), 'STOCK_BLOCKED', $warnings);
-        if (!$confirmed) throw new AppError('Stock warning', 'NEGATIVE_STOCK', $warnings);
-        if (!Core::hasPerm($ctx, 'inventory.negative') && $policy !== 'warn') throw new AppError('You are not authorized to post with negative / unavailable stock', 'FORBIDDEN');
+        if ($policy !== 'warn') {
+            $approvedBy = Approval::require($ctx, 'inventory.negative', "Stock not available - a manager must approve:\n".implode("\n", $warnings), $warnings);
+            if ($approvedBy) {
+                return;
+            }
+        }
+        if (! $confirmed) {
+            throw new AppError('Stock warning', 'NEGATIVE_STOCK', $warnings);
+        }
     }
 }

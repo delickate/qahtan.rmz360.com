@@ -50,6 +50,18 @@ return new class extends Migration
             $table->text('remarks')->nullable();
             $table->boolean('is_active')->nullable()->default(true);
             $table->timestamp('created_at')->nullable()->useCurrent();
+            $table->string('ring_size', 20)->nullable();
+            $table->date('birthday')->nullable();
+            $table->date('anniversary')->nullable();
+            $table->boolean('marketing_consent')->nullable()->default(false);
+            $table->date('id_expiry')->nullable();
+            $table->string('id_copy_path', 500)->nullable();
+            $table->string('risk_rating', 10)->nullable()->default('low');
+            $table->string('bank_name', 80)->nullable();
+            $table->string('bank_account_no', 40)->nullable();
+            $table->string('bank_iban', 40)->nullable();
+            $table->string('bank_swift', 20)->nullable();
+            $table->json('bank_pending')->nullable();
 
             $table->unique('account_id', 'account_id');
             $table->unique('code', 'code');

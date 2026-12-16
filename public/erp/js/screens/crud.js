@@ -52,6 +52,15 @@ const Crud = {
         const editable = meta.canEdit && mode !== 'View';
         f = UI.form(fields.map(x => ({ ...x, readonly: x.readonly || !editable || (meta.pk !== 'id' && x.name === meta.pk && curId !== null) })), data, { cols: fields.length > 12 ? 3 : 2 });
         formBox.innerHTML = ''; formBox.append(f.el);
+        const bp = data.bank_pending;
+        if (bp && bp.changes) {
+          const lines = Object.entries(bp.changes).map(([k, v]) => `${fmt.label(k)}: ${v || '(blank)'}`).join(' · ');
+          const mine = String(bp.requested_by) === String(App.session.user.id);
+          formBox.prepend(h('div.banner.warn', null, h('b', null, 'Bank details change waiting for approval'), h('span', null, `${lines} — requested by ${bp.requested_by_name || ''} ${fmt.dt(bp.requested_at)}`),
+            can('parties.approve_bank') && !mine ? h('button.btn.sm.primary', { onclick: async () => { if (await apiT('parties.approveBank', curId) !== undefined) { UI.toast('Bank details updated', 'ok'); load(curId); } } }, 'Approve') : null,
+            can('parties.approve_bank') ? h('button.btn.sm', { onclick: async () => { const why = await UI.prompt('Reject bank details change', 'Reason'); if (why && await apiT('parties.rejectBank', curId, why) !== undefined) { UI.toast('Change rejected', 'ok'); load(curId); } } }, 'Reject') : null,
+            mine ? h('span.muted', null, 'Another user must approve it.') : null));
+        }
         btnSave.disabled = !editable; tab.dirty = false;
         modeBar.set(mode, mode === 'View' ? 'Edit Record --> Function Key (F6)' : 'Header New Record --> Function Key (F5)');
         tab.setTitle(meta.title + (curId !== null ? ' - ' + (data.name || data.code || data.username || data.value || curId) : ' - New'));
@@ -81,7 +90,7 @@ const Crud = {
         if (meta.pk !== 'id' && curId !== null) payload[meta.pk] = curId;
         const r = await apiT('crud.save', name, payload);
         if (r === undefined) return;
-        UI.toast('Saved', 'ok'); Refs.clear(); after && after();
+        UI.toast(r && r.message ? r.message : 'Saved', r && r.message ? 'warn' : 'ok'); Refs.clear(); after && after();
         const newId = r && typeof r === 'object' ? (r[meta.pk] ?? r.id ?? payload[meta.pk]) : (r === true ? payload[meta.pk] : r);
         await load(newId ?? curId ?? payload[meta.pk]);
       };

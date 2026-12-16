@@ -34,6 +34,7 @@ return new class extends Migration
             $table->boolean('must_change_password')->nullable()->default(false);
             $table->string('security_question', 200)->nullable();
             $table->string('security_answer_hash', 100)->nullable();
+            $table->string('approval_pin_hash', 100)->nullable();
             $table->integer('failed_attempts')->nullable()->default(0);
             $table->dateTime('locked_until')->nullable();
             $table->dateTime('last_login')->nullable();

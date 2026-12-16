@@ -37,6 +37,7 @@ return new class extends Migration
             $table->integer('metal_type_id')->nullable();
             $table->decimal('purity', 6, 1)->nullable();
             $table->decimal('weight', 14, 3)->nullable()->default('0.000');
+            $table->decimal('commission', 18, 2)->nullable()->default('0.00');
 
             $table->index('voucher_id', 'ix_vp');
         });

@@ -25,6 +25,8 @@ return new class extends Migration
             $table->integer('branch_id');
             $table->string('code', 20);
             $table->string('name', 100);
+            $table->string('kind', 20)->nullable()->default('store');
+            $table->integer('responsible_user_id')->nullable();
             $table->boolean('is_active')->nullable()->default(true);
 
             $table->unique(['branch_id', 'code'], 'uq_loc');

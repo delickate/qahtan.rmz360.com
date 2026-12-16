@@ -122,16 +122,16 @@ const Mfg = {
           h('div', null, 'Current cost in stock'), h('div', null, h('b', null, 'AED ' + fmt.money(pv.current_cost))), h('div', null, 'Made by job'), h('div', null, pv.job ? `${pv.job.job_no} (${fmt.date(pv.job.job_date)})` : 'not manufactured in system'))),
           h('div.banner.info', null, 'Dismantling is posted in the current open financial year only. Previous-year closing stock, ledgers and original manufacturing records are never changed — the original code is marked dismantled and recovered materials are taken back at their values with any difference expensed.'),
           h('div.card', null, h('div.section-t', null, 'Metal recovered', h('button.btn.sm', { style: { marginLeft: 'auto' }, onclick: () => { metals.push({ metal_type_id: metalTypes[0].value, purity: 750, gross_wt: 0, value: '' }); drawM(); } }, '+ Metal')),
-            h('table.lines', null, h('thead', null, h('tr', null, ['Metal', 'Purity ‰', 'Gross Wt (g)', 'Value (blank = avg cost)', ''].map(x => h('th', null, x)))), mtb)),
-          h('div.card', null, h('div.section-t', null, 'Stones / codes returned to their original codes'), comps.length ? h('table.lines', null, h('thead', null, h('tr', null, ['', 'Code', 'Div', 'Description', 'Status', 'Pcs', 'Carat', 'Cost'].map(x => h('th', null, x)))),
+            h('table.lines', null, h('thead', null, h('tr', null, ['Metal', 'Purity ‰', 'Gross Wt (g)', (App.settings || {}).dismantle_metal_valuation === 'current_rate' ? 'Value (blank = current rate)' : 'Value (blank = avg cost)', ''].map(x => h('th', null, x)))), mtb)),
+          h('div.card', null, h('div.section-t', null, 'Stones / codes returned (pieces older than a year get new codes)'), comps.length ? h('table.lines', null, h('thead', null, h('tr', null, ['', 'Code', 'Div', 'Description', 'Status', 'Pcs', 'Carat', 'Cost'].map(x => h('th', null, x)))),
             h('tbody', null, comps.map(c => h('tr', null, h('td', null, h('input', { type: 'checkbox', checked: true, onchange: e => { c._sel = e.target.checked; } })), h('td.mono', null, c.code), h('td', null, c.division_code), h('td', null, c.description), h('td', null, UI.badge(c.status)), h('td.ro', null, fmt.num(c.pcs)), h('td.ro', null, fmt.wt(c.carat)), h('td.ro', null, fmt.money(c.cost)))))) : h('div.muted', null, 'No component codes recorded for this product')),
           h('div.card', null, h('div.form-grid', { style: { '--cols': 6 } }, UI.field('Date', date), UI.field('Wastage (g)', wWt), UI.field('Wastage value', wVal), UI.field('Dismantling charges', chg), UI.field('Charges payable to', chgParty), UI.field('Remarks', rem))),
           h('div.flex', null, h('button.btn.primary', { onclick: async () => {
             if (!await UI.confirm(`Dismantle ${p.code}? This cannot be undone.`)) return;
             try {
-              const r = await withStockConfirm(c => api('mfg.dismantle', { product_id: p.id, date: date.value, metals: metals.filter(m => Number(m.gross_wt)), components: comps.filter(c => c._sel).map(c => ({ product_id: c.product_id })),
+              const r = await withStockConfirm((c, authorizer) => api('mfg.dismantle', { authorizer, product_id: p.id, date: date.value, metals: metals.filter(m => Number(m.gross_wt)), components: comps.filter(c => c._sel).map(c => ({ product_id: c.product_id })),
                 wastage_wt: Number(wWt.value), wastage_value: Number(wVal.value), charges: Number(chg.value), charges_party_id: chgParty.value || null, remarks: rem.value, confirm_negative: c }));
-              if (r) { UI.toast(`Dismantled - ${r.voucher_no}. Recovered ${fmt.money(r.recovered)}, loss ${fmt.money(r.loss)}`, 'ok'); out.innerHTML = ''; code.value = ''; }
+              if (r) { UI.toast(`Dismantled - ${r.voucher_no}. Recovered ${fmt.money(r.recovered)}, loss ${fmt.money(r.loss)}` + ((r.new_codes || []).length ? `. New codes: ${r.new_codes.join(', ')}` : ''), 'ok'); out.innerHTML = ''; code.value = ''; }
             } catch (e) { UI.toast(e.message, 'error'); }
           } }, 'Post Dismantling')));
       };
