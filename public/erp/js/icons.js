@@ -48,8 +48,16 @@ const Icons = {
     support: '<circle cx="16" cy="16" r="13" fill="#e3ebf6" stroke="#3d6fa8" stroke-width="2"/><path d="M12 12a4 4 0 1 1 5 4c-1 .6-1 1.5-1 3" fill="none" stroke="#3d6fa8" stroke-width="2.6"/><circle cx="16" cy="23" r="1.6" fill="#3d6fa8"/>'
   },
   svg(name, size = 32) {
-    const d = this.defs[name] || this.defs.window;
     const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    // Corporate theme: single-colour line icons that take the surrounding text colour
+    if (this.line && this.corporate && this.corporate() && (this.line[name] || !this.defs[name])) {
+      s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('width', size); s.setAttribute('height', size); s.setAttribute('aria-hidden', 'true');
+      s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor'); s.setAttribute('stroke-width', '1.8');
+      s.setAttribute('stroke-linecap', 'round'); s.setAttribute('stroke-linejoin', 'round'); s.classList.add('ico-line', 'ico-' + name);
+      s.innerHTML = this.line[name] || this.line.folder;
+      return s;
+    }
+    const d = this.defs[name] || this.defs.window;
     s.setAttribute('viewBox', '0 0 32 32'); s.setAttribute('width', size); s.setAttribute('height', size); s.setAttribute('aria-hidden', 'true');
     s.innerHTML = d;
     return s;

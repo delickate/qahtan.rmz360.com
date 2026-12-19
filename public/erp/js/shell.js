@@ -19,12 +19,16 @@ const Prefs = {
 };
 
 // ---------------------------------------------------------------- themes
-App.themes = { 'Office 2010 Blue': '', 'Office 2010 Silver': 'silver', 'Office 2010 Black': 'black' };
-App.themeName = () => { const t = Prefs.get('theme', 'Office 2010 Blue'); return t in App.themes ? t : 'Office 2010 Blue'; };
+// Corporate is the default; the Office 2010 themes reproduce the old desktop application. 'skin' replaces the
+// older 'theme' preference so every user starts on the corporate design once.
+App.themes = { Corporate: 'corporate', 'Office 2010 Blue': '', 'Office 2010 Silver': 'silver', 'Office 2010 Black': 'black' };
+App.themeName = () => { const t = Prefs.get('skin', 'Corporate'); return t in App.themes ? t : 'Corporate'; };
 App.applyTheme = function (name) {
   const v = App.themes[name] ?? '';
+  const changed = (document.documentElement.getAttribute('data-skin') || '') !== v;
   if (v) document.documentElement.setAttribute('data-skin', v); else document.documentElement.removeAttribute('data-skin');
-  Prefs.set('theme', name);
+  Prefs.set('skin', name);
+  return changed;
 };
 
 App.showDbSetup = async function (error) {
@@ -61,7 +65,11 @@ App.showLogin = async function () {
   root.append(h('div.login2', null, h('div.lp', null, App.brandMark(), err,
     fld('Username', u, 'user'), fld('Password', p, 'lock'), fld('Branch Code', b, 'home'), fld('Financial Year', fy, 'calendar'),
     h('button.signin', { onclick: go }, 'Sign In'),
-    h('div.links', null, h('a', { href: '#', onclick: e => { e.preventDefault(); App.forgotPassword(u.value); } }, 'Forgot password?'))), h('div.lr')));
+    h('div.links', null, h('a', { href: '#', onclick: e => { e.preventDefault(); App.forgotPassword(u.value); } }, 'Forgot password?'))),
+  // brand panel beside the sign-in form (shown by the Corporate theme)
+  h('div.lr', null, h('div.hero', null, h('div.hero-mark', null, Icons.svg('diamond', 40)), h('div.hero-t', null, 'Qahtan Jewellery'),
+    h('div.hero-s', null, 'Enterprise Resource Planning'),
+    h('div.hero-l', null, ['Sales, POS and customers', 'Stock, metal and manufacturing', 'Accounts, VAT and reporting'].map(t => h('div', null, Icons.svg('approve', 16), t)))))));
   setTimeout(() => (lastUser ? p : u).focus(), 50);
 };
 

@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="{{ asset('erp/css/app.css') }}?v={{ filemtime(public_path('erp/css/app.css')) }}">
     <link rel="stylesheet" href="{{ asset('erp/web/web.css') }}?v={{ filemtime(public_path('erp/web/web.css')) }}">
     <link rel="stylesheet" href="{{ asset('erp/css/office2010.css') }}?v={{ filemtime(public_path('erp/css/office2010.css')) }}">
+    <link rel="stylesheet" href="{{ asset('erp/css/corporate.css') }}?v={{ filemtime(public_path('erp/css/corporate.css')) }}">
 </head>
 <body>
     <div id="root"></div>
@@ -20,7 +21,7 @@
     <script src="{{ asset('erp/web/web-shim.js') }}?v={{ filemtime(public_path('erp/web/web-shim.js')) }}"></script>
     <script src="{{ asset('erp/js/tax-engine.js') }}?v={{ $v }}"></script>
     <script src="{{ asset('erp/vendor/JsBarcode.all.min.js') }}"></script>
-    @foreach (['core', 'icons', 'print', 'shell', 'nav', 'screens/dashboard', 'screens/crud', 'screens/masters', 'screens/products', 'screens/voucher', 'screens/pos', 'screens/manufacturing', 'screens/reports', 'screens/admin', 'boot'] as $s)
+    @foreach (['core', 'icons', 'icons-line', 'print', 'shell', 'nav', 'screens/dashboard', 'screens/crud', 'screens/masters', 'screens/products', 'screens/voucher', 'screens/pos', 'screens/manufacturing', 'screens/reports', 'screens/admin', 'boot'] as $s)
         <script src="{{ asset('erp/js/' . $s . '.js') }}?v={{ $v }}"></script>
     @endforeach
 </body>

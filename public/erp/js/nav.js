@@ -137,11 +137,11 @@ const Nav = {
     const title = h('div.nav-title', null, 'Quick Access');
     const list = h('div.nav-list');
     const grpBox = h('div.nav-groups');
-    const themeSel = h('select', { onchange: e => App.applyTheme(e.target.value) }, Object.keys(App.themes).map(t => h('option', { value: t, selected: t === App.themeName() }, t)));
+    const themeSel = h('select', { onchange: e => { if (App.applyTheme(e.target.value)) location.reload(); } }, Object.keys(App.themes).map(t => h('option', { value: t, selected: t === App.themeName() }, t)));
     const idx = this.index();
     this.list = list;
     const item = (label, r, inQuick) => {
-      const el = h('div.nav-item', { title: label + (r.pending ? ' (not built yet)' : ''), dataset: { key: r.key || '' } }, Icons.svg('folder', 16), h('span.t', null, label));
+      const el = h('div.nav-item', { title: label + (r.pending ? ' (not built yet)' : ''), dataset: { key: r.key || '' } }, Icons.svg(r.pending ? 'folder' : Icons.forNav(label, r.key), 16), h('span.t', null, label));
       el.addEventListener('click', () => {
         list.querySelectorAll('.nav-item.sel').forEach(x => x.classList.remove('sel')); el.classList.add('sel');
         if (r.key) { App.captions[r.key] = label; const open = App.tabs.find(t => t.key === r.key); if (open) open.setTitle(label); }
@@ -153,7 +153,7 @@ const Nav = {
     const showQuick = () => {
       title.textContent = 'Quick Access'; list.innerHTML = '';
       for (const label of this.quickList()) {
-        if (label === '-') { list.append(h('div.nav-item', { style: { cursor: 'default' } }, Icons.svg('folder', 16), h('span.t', null, '-'))); continue; }
+        if (label === '-') { list.append(h('div.nav-item.nav-sep', { style: { cursor: 'default' } }, Icons.svg('folder', 16), h('span.t', null, '-'))); continue; }
         const r = this.resolve(idx[label]);
         if (r) list.append(item(label, r, true));
       }
@@ -172,12 +172,12 @@ const Nav = {
     const heads = [];
     // the open group is shown as the pane title; its header is hidden from the stack below (as in the desktop navigation pane)
     const select = (el, fn) => { heads.forEach(x => x.classList.remove('active', 'hidden')); el.classList.add('active', 'hidden'); fn(); Prefs.set('navGroup', el.textContent); };
-    const qh = h('div.nav-grp', null, 'Quick Access');
+    const qh = h('div.nav-grp', null, Icons.svg(Icons.groups['Quick Access'], 16), 'Quick Access');
     qh.addEventListener('click', () => select(qh, showQuick));
     heads.push(qh);
     for (const g of this.groups()) {
       if (!g.items.some(it => this.resolve(it))) continue;
-      const gh = h('div.nav-grp', null, g.title);
+      const gh = h('div.nav-grp', null, Icons.svg(Icons.groups[g.title] || 'folder', 16), g.title);
       gh.addEventListener('click', () => select(gh, () => showGroup(g)));
       heads.push(gh); grpBox.append(gh);
     }
